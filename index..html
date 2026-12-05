@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04080A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Market Edge">
+<meta name="application-name" content="Market Edge by BM">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Market Edge</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#04080A;color:#E8ECF2}
+#stage{position:fixed;left:0;right:0;top:0;bottom:calc(56px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-top:env(safe-area-inset-top)}
+#wrap{position:relative;margin:0 auto}
+#app{width:390px;position:absolute;left:0;top:0;transform-origin:top left;background-color:#04080A;background-image:linear-gradient(rgba(43,224,143,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(43,224,143,.045) 1px,transparent 1px);background-size:20px 20px;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+#bar{position:fixed;left:0;right:0;bottom:0;height:56px;padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(6,1fr);background:#060D0C;border-top:1px solid #13241E;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+
+#login{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;overflow-y:auto;background-color:#04080A;background-image:radial-gradient(ellipse at 50% 0%,rgba(43,224,143,.16),transparent 60%),linear-gradient(rgba(43,224,143,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(43,224,143,.045) 1px,transparent 1px);background-size:auto,20px 20px,20px 20px;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);box-sizing:border-box}
+#login .box{width:100%;max-width:380px;margin:auto 0;padding:40px 0 24px;display:flex;flex-direction:column;gap:16px}
+#login label{font-size:11px;letter-spacing:.06em;color:#9AA4B2}
+#login input[type=text],#login input[type=password]{width:100%;box-sizing:border-box;height:48px;border-radius:8px;border:1px solid #173028;background:#060D0C;color:#E8ECF2;padding:0 14px;font:500 15px 'JetBrains Mono',ui-monospace,monospace;outline:none}
+#login input:focus{border-color:#2BE08F}
+#login .primary{all:unset;box-sizing:border-box;cursor:pointer;height:50px;border-radius:8px;background:#2BE08F;color:#04080A;font-weight:700;font-size:14px;letter-spacing:.08em;text-align:center;font-family:inherit}
+#login .ghost{all:unset;box-sizing:border-box;cursor:pointer;height:46px;border-radius:8px;border:1px solid #173028;color:#C5CDD8;font-size:13px;text-align:center;font-family:inherit}
+#login .primary:focus-visible,#login .ghost:focus-visible,#login .link:focus-visible{outline:2px solid #E8ECF2;outline-offset:2px}
+#login .link{all:unset;cursor:pointer;color:#4FE3A8;font-size:11px;font-family:inherit}
+#login .err{min-height:14px;font-size:11px;color:#FF5C6C}
+#login footer{width:100%;max-width:380px;padding:16px 0 20px;border-top:1px solid #13241E;text-align:center;font-size:11px;letter-spacing:.06em;color:#9AA4B2}
+#login footer b{color:#E8ECF2}
+body.locked #stage,body.locked #bar{visibility:hidden}
+#settings{position:fixed;inset:0;z-index:8;display:none;overflow-y:auto;background:#04080A;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color:#E8ECF2;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#settings.open{display:block}
+#settings .wrap{max-width:460px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+#settings h2{margin:0;font-size:11px;letter-spacing:.1em;color:#9AA4B2;font-weight:700}
+#settings .card{background:#08110F;border:1px solid #13241E;border-radius:10px;padding:4px 14px}
+#settings .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #10201A}
+#settings .row:last-child{border-bottom:0}
+#settings .row .t{font-size:13px}#settings .row .d{font-size:10px;color:#9AA4B2;margin-top:3px;line-height:1.4}
+#settings .sw{position:relative;width:46px;height:28px;flex:none}
+#settings .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+#settings .sw span{position:absolute;inset:0;border-radius:14px;background:#1A2A25;transition:.2s}
+#settings .sw span::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#9AA4B2;transition:.2s}
+#settings .sw input:checked+span{background:#2BE08F}#settings .sw input:checked+span::after{left:21px;background:#04080A}
+#settings .sw input:focus-visible+span{outline:2px solid #E8ECF2;outline-offset:2px}
+#settings .btn2{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #173028;font-size:11px;font-weight:700;color:#C5CDD8;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+#settings .btn2.danger{color:#FF5C6C;border-color:#5A1D27}#settings .btn2.pri{background:#2BE08F;color:#04080A;border-color:#2BE08F}
+#settings .btn2:focus-visible{outline:2px solid #E8ECF2;outline-offset:2px}
+#settings select{height:36px;border-radius:6px;border:1px solid #173028;background:#060D0C;color:#E8ECF2;font:600 12px 'JetBrains Mono',monospace;padding:0 8px}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-220%);z-index:20;max-width:92vw;width:360px;box-sizing:border-box;background:#0B1A15;border:1px solid #2BE08F;border-radius:10px;padding:10px 12px;font-family:'JetBrains Mono',monospace;color:#E8ECF2;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .35s ease}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#pfModal{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+#pfModal.open{display:flex}
+#pfModal form{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-sizing:border-box;background:#08110F;border:1px solid #173028;border-radius:14px 14px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#E8ECF2}
+#pfModal label{font-size:10px;letter-spacing:.06em;color:#9AA4B2;display:flex;flex-direction:column;gap:5px}
+#pfModal input[type=text],#pfModal input[type=number]{height:44px;box-sizing:border-box;border-radius:8px;border:1px solid #173028;background:#060D0C;color:#E8ECF2;padding:0 12px;font:500 14px 'JetBrains Mono',ui-monospace,monospace;outline:none;width:100%}
+#pfModal input:focus{border-color:#2BE08F}
+#pfModal .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pfModal .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pfModal .seg2 button,#pfModal .act{all:unset;box-sizing:border-box;cursor:pointer;height:44px;border-radius:8px;text-align:center;font-size:12px;font-weight:700;font-family:inherit;border:1px solid #173028;color:#C5CDD8}
+#pfModal .seg2 button[aria-pressed=true]{background:#2BE08F;color:#04080A;border-color:#2BE08F}
+#pfModal .primary{background:#2BE08F;color:#04080A;border-color:#2BE08F}
+#pfModal .danger{color:#FF5C6C;border-color:#5A1D27}
+#pfModal button:focus-visible{outline:2px solid #E8ECF2;outline-offset:2px}
+#pfModal details summary{cursor:pointer;font-size:11px;color:#4FE3A8;min-height:32px;display:flex;align-items:center}
+.pf{font-family:inherit;color:#E8ECF2}
+.pf .card{background:#08110F;border:1px solid #13241E;border-radius:10px;padding:12px;margin-bottom:10px}
+.pf .lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.pf .lv div{background:#060D0C;border:1px solid #13241E;border-radius:6px;padding:6px}
+.pf .lv b{display:block;font-size:11px;margin-top:2px}
+.pf .k{font-size:8px;letter-spacing:.05em;color:#9AA4B2}
+.pf .pill{display:inline-block;padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#04080A}
+.pf .sb{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid #173028;font-size:10px;font-weight:700;color:#C5CDD8;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+.pf .sb.on{background:#2BE08F;color:#04080A;border-color:#2BE08F}
+.pf .sb:focus-visible{outline:2px solid #E8ECF2}
+@keyframes flowdash{to{stroke-dashoffset:-64}}
+@keyframes flashIn{from{background:rgba(242,196,109,.35)}to{background:transparent}}
+.fl{animation:flowdash 1.6s linear infinite}
+@keyframes trav{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes travMid{0%{offset-distance:0%;background:#FF5C6C;box-shadow:0 0 6px #FF5C6C}50%{background:#E8C27A;box-shadow:0 0 6px #E8C27A}100%{offset-distance:100%;background:#2BE08F;box-shadow:0 0 6px #2BE08F}}
+.bub{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;offset-rotate:0deg;animation-timing-function:linear;animation-iteration-count:infinite;will-change:offset-distance}
+.ab{position:absolute}
+svg.ab{pointer-events:none}
+.nw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;font-family:inherit}
+.tab{all:unset;cursor:pointer;text-align:center;font-size:9px;font-weight:700;letter-spacing:.04em;font-family:inherit}
+.btn:focus-visible,.tab:focus-visible{outline:2px solid #E8ECF2;outline-offset:1px}
+</style>
+</head>
+<body class="locked">
+<div id="login" role="dialog" aria-labelledby="lgTitle">
+<div class="box">
+<img id="lgHero" alt="BM monogram" width="180" height="96" style="display:block;margin:0 auto 4px">
+<div style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
+<div><div style="font-weight:700;font-size:20px;letter-spacing:.06em;color:#E8ECF2">MARKET EDGE</div>
+<div style="font-size:10px;letter-spacing:.08em;color:#9AA4B2">INDIA · UAE · US SECTOR INTELLIGENCE</div></div>
+</div>
+<svg id="lgVeins" viewBox="0 0 340 160" width="100%" height="160" aria-hidden="true" style="margin:4px 0;overflow:visible"></svg>
+<h1 id="lgTitle" style="margin:0;font-size:22px;color:#E8ECF2">Sign in</h1>
+<form id="lgForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="lgUser">EMAIL OR MOBILE</label><input id="lgUser" type="text" autocomplete="username" inputmode="email" placeholder="you@example.com"></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:center"><label for="lgPass">PASSWORD</label><button type="button" class="link" id="lgShow" aria-pressed="false">Show</button></div>
+<input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:#C5CDD8"><input type="checkbox" id="lgKeep" style="width:18px;height:18px;accent-color:#2BE08F"> Keep me signed in</label>
+<button type="button" class="link" id="lgForgot">Forgot password?</button></div>
+<div class="err" id="lgErr" role="alert"></div>
+<button type="submit" class="primary">SIGN IN</button>
+<button type="button" class="ghost" id="lgGuest">Continue as guest · paper mode</button>
+</form>
+<p style="margin:0;font-size:10px;line-height:1.5;color:#9AA4B2">Paper trading only. No real orders are placed. Market data shown is simulated sample data.</p>
+</div>
+<footer><span style="line-height:1.5">Designed and Developed by <b>BM</b><br><span style="font-size:10px;color:#C5CDD8">Basheer Mankadakuzhi</span></span></footer>
+</div>
+<div id="pfModal" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+<form id="pfForm" novalidate>
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="pfTitle" style="margin:0;font-size:16px">Add holding</h2><span id="pfMktLbl" style="font-size:11px;color:#2BE08F"></span></div>
+<div class="seg2" role="group" aria-label="Type"><button type="button" data-t="stock" aria-pressed="true">SHARE</button><button type="button" data-t="mf" aria-pressed="false">MUTUAL FUND</button></div>
+<label>NAME / SYMBOL<input type="text" id="pfName" placeholder="e.g. AXISBANK or Parag Parikh Flexi Cap" autocomplete="off"></label>
+<div class="row2"><label><span id="pfQtyLbl">QUANTITY</span><input type="number" id="pfQty" inputmode="decimal" min="0" step="any"></label><label>AVG BUY PRICE<input type="number" id="pfAvg" inputmode="decimal" min="0" step="any"></label></div>
+<label><span id="pfCurLbl">CURRENT PRICE</span><input type="number" id="pfCur" inputmode="decimal" min="0" step="any"></label>
+<details><summary>More details (improves the review)</summary>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+<div class="row2"><label>52-WEEK HIGH<input type="number" id="pfHi" inputmode="decimal" min="0" step="any"></label><label>52-WEEK LOW<input type="number" id="pfLo" inputmode="decimal" min="0" step="any"></label></div>
+<div class="row2 stockOnly"><label>P/E RATIO<input type="number" id="pfPe" inputmode="decimal" step="any"></label><label>SECTOR P/E<input type="number" id="pfSpe" inputmode="decimal" step="any"></label></div>
+<div class="row2 stockOnly"><label>ROE %<input type="number" id="pfRoe" inputmode="decimal" step="any"></label><label>DEBT / EQUITY<input type="number" id="pfDe" inputmode="decimal" step="any"></label></div>
+<label class="stockOnly">EPS GROWTH % (YEAR ON YEAR)<input type="number" id="pfEps" inputmode="decimal" step="any"></label>
+</div></details>
+<div id="pfErr" role="alert" style="min-height:14px;font-size:11px;color:#FF5C6C"></div>
+<div class="row2"><button type="button" class="act" id="pfCancel">CANCEL</button><button type="submit" class="act primary">SAVE</button></div>
+<button type="button" class="act danger" id="pfDel" style="display:none">DELETE HOLDING</button>
+</form></div>
+<div id="toast" role="status" aria-live="polite"><div id="toastT" style="font-size:12px;font-weight:700;color:#2BE08F"></div><div id="toastB" style="font-size:11px;margin-top:3px;color:#C5CDD8;line-height:1.4"></div></div>
+<section id="settings" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+<div class="wrap">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<button class="btn2" id="stBack" aria-label="Back to the app">← BACK</button>
+<h1 id="stTitle" style="margin:0;font-size:16px">Settings</h1><span style="width:70px"></span></div>
+
+<h2>NOTIFICATIONS</h2>
+<div class="card">
+<div class="row"><div><div class="t">Allow notifications</div><div class="d" id="stPermNote">Alerts appear on this device while the app is open.</div></div><label class="sw"><input type="checkbox" id="stNotif" aria-label="Allow notifications"><span></span></label></div>
+<div class="row"><div><div class="t">Remind me before the open</div><div class="d">Pre-open alert for each market you choose below</div></div>
+<select id="stPre" aria-label="Minutes before the open"><option value="0">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
+<div class="row"><div><div class="t">Market close alerts</div><div class="d">Tell me when each market closes</div></div><label class="sw"><input type="checkbox" id="stClose" aria-label="Market close alerts"><span></span></label></div>
+<div class="row"><div><div class="t">Portfolio level alerts</div><div class="d">When a holding reaches its book-profit or review level</div></div><label class="sw"><input type="checkbox" id="stPf" aria-label="Portfolio level alerts"><span></span></label></div>
+<div class="row"><div class="t">Send a test alert</div><button class="btn2" id="stTest">TEST</button></div>
+</div>
+
+<h2>MARKET OPEN ALERTS</h2>
+<div class="card" id="stMkts"></div>
+<div style="font-size:9px;line-height:1.5;color:#9AA4B2;margin-top:-6px">Weekday sessions in each exchange's own time zone. Exchange holidays are not included yet.</div>
+
+<h2>MY DATA</h2>
+<div class="card">
+<div class="row"><div><div class="t">My portfolio</div><div class="d" id="stPfCount"></div></div></div>
+<div class="row"><div><div class="t">Back up holdings</div><div class="d">Save a copy as a file on this device</div></div><button class="btn2" id="stExport">EXPORT</button></div>
+<div class="row"><div><div class="t">Restore from a backup</div><div class="d">Load a file you exported earlier</div></div><button class="btn2" id="stImport">IMPORT</button><input type="file" id="stFile" accept="application/json,.json" hidden></div>
+<div class="row" id="stSeedRow"><div><div class="t">Reload my Zerodha holdings</div><div class="d">The 42 holdings from your 4 Dec screenshots</div></div><button class="btn2" id="stSeed">RELOAD</button></div>
+<div class="row"><div><div class="t" style="color:#FF5C6C">Remove my data</div><div class="d">Deletes all holdings and settings saved on this device</div></div><button class="btn2 danger" id="stWipe">REMOVE</button></div>
+</div>
+<div id="stConfirm" class="card" style="display:none;border-color:#5A1D27;padding:12px 14px">
+<div style="font-size:12px;line-height:1.5">Remove <b id="stConfirmN"></b> holdings and your settings from this device? This can't be undone unless you exported a backup.</div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn2" id="stNo" style="flex:1">CANCEL</button><button class="btn2 danger" id="stYes" style="flex:1">YES, REMOVE</button></div></div>
+
+<h2>ACCOUNT</h2>
+<div class="card"><div class="row"><div><div class="t" id="stUser">Signed in</div><div class="d">Paper trading only · no real orders</div></div><button class="btn2" id="stOut">SIGN OUT</button></div></div>
+
+<h2>ABOUT</h2>
+<div class="card">
+<div class="row"><div class="t">App</div><div style="font-size:12px">Market Edge</div></div>
+<div class="row"><div class="t">Version</div><div style="font-size:12px">1.0.4 · build 2026.12.05</div></div>
+<div class="row"><div class="t">Designed &amp; developed by</div><div style="font-size:12px;text-align:right">BM<br><span style="font-size:10px;color:#9AA4B2">Basheer Mankadakuzhi</span></div></div>
+<div class="row"><div class="t">Market data</div><div style="font-size:11px;color:#F2C46D">Simulated · no live feed</div></div>
+</div>
+<div style="font-size:9px;line-height:1.5;color:#9AA4B2;text-align:center">Rule-based analytics for your own decisions. Not investment advice.</div>
+</div></section>
+<div id="stage"><div id="wrap"><div id="app"></div></div></div>
+<nav id="bar" aria-label="Screens"></nav>
+<script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o){ Object.assign(this.state, o); scheduleRender(); } }
+
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { drift: {}, n: 0, mkt: 'INDIA' }; }
+  componentDidMount(){ this.timer = setInterval(() => this.step(), 1500); }
+  componentWillUnmount(){ clearInterval(this.timer); }
+  data(){
+    if (this._all) return this._all;
+    const IN = {
+      POWER:[['IREDA',2.82,212.3],['INOXWIND',2.27,182.4],['ADANIPOWER',1.64,602.6],['IEX',1.35,189.3],['NTPC',1.12,362.8],['NHPC',0.38,84.6]],
+      BANK:[['AXISBANK',3.03,1222],['MAHABANK',3.03,58.6],['SBIN',1.88,842.1],['HDFCBANK',0.92,1836],['KOTAKBANK',-0.25,2096],['FEDERALBNK',-2.28,198.4]],
+      'CAP GDS':[['KAYNES',4.08,6842],['SUPREMEIND',3.38,4612],['SIEMENS',1.62,6914],['LT',0.98,3712],['BEL',0.12,302.4],['ABB',-1.07,7012]],
+      IT:[['PERSISTENT',1.80,6276],['COFORGE',1.66,8840],['INFY',1.42,1912],['TCS',1.18,4318],['WIPRO',0.64,302.1],['MPHASIS',-0.12,2984]],
+      AUTO:[['HYUNDAI',2.64,2214],['M&M',1.75,3412],['TVSMOTOR',0.62,2681],['MARUTI',0.58,11240],['ASHOKLEY',-0.32,224.6],['TMPV',-1.54,712.4]],
+      METAL:[['HINDALCO',1.12,688.4],['JSWSTEEL',0.88,1012],['TATASTEEL',0.62,152.3],['VEDL',0.44,468.2],['SAIL',0.04,128.6],['HINDZINC',-0.52,482.6]],
+      ENERGY:[['ONGC',0.98,262.4],['BPCL',0.72,318.6],['RELIANCE',0.44,1312],['GAIL',0.12,198.2],['PETRONET',-0.41,312.4],['IGL',-0.62,198.6]],
+      REALTY:[['DLF',0.48,812.4],['GODREJPROP',0.21,2412],['LODHA',-0.18,1342],['PRESTIGE',-0.19,1612],['SOBHA',-0.62,1412],['NCC',-0.88,212.6]],
+      FMCG:[['ITC',0.21,412.6],['NESTLEIND',-0.12,2212],['HINDUNILVR',-0.44,2384],['DABUR',-0.62,486.2],['MARICO',-0.67,714.9],['COLPAL',-1.12,2612]],
+      PHARMA:[['CIPLA',0.05,1484],['SUNPHARMA',-0.21,1712],['LUPIN',-0.62,2012],['MANKIND',-1.00,2318],['ZYDUSLIFE',-1.42,912.4],['GLENMARK',-2.07,1462]],
+      HEALTH:[['APOLLOHOSP',-0.42,6912],['NH',-0.88,1312],['METROPOLIS',-1.12,1984],['KIMS',-1.88,612.4],['MAXHEALTH',-3.06,1014],['FORTIS',-4.50,931.2]],
+      FINTECH:[['PBFINTECH',-0.84,1612],['ANGELONE',-1.12,2412],['CDSL',-1.28,1584],['MCX',-3.00,7612],['POLICYBZR',-3.41,1842],['PAYTM',-3.54,1048]]
+    };
+    const AE = {
+      BANKS:[['EMIRATESNBD',1.84,22.10],['FAB',1.42,14.62],['ADCB',1.12,10.24],['ADIB',0.96,14.90],['DIB',0.71,7.42],['CBD',-0.28,7.10]],
+      REALTY:[['EMAAR',2.36,14.20],['ALDAR',1.98,8.12],['EMAARDEV',1.64,13.50],['RAKPROP',1.21,1.32],['DEYAAR',0.82,0.78],['UNION',-0.45,0.42]],
+      ENERGY:[['ADNOCDRILL',0.92,5.40],['ADNOCGAS',0.61,3.45],['TAQA',0.33,3.10],['DANA',0.12,0.74],['DEWA',-0.18,2.75],['ADNOCDIST',-0.36,3.60]],
+      TRANSPORT:[['SALIK',1.38,5.62],['ADPORTS',0.88,5.04],['AIRARABIA',0.64,3.21],['ADNOCLS',0.41,5.10],['GULFNAV',-0.52,5.90],['ARAMEX',-0.81,2.51]],
+      TELECOM:[['PRESIGHT',-0.42,2.30],['EAND',-0.58,17.20],['DU',-0.74,8.40],['SPACE42',-1.36,1.90],['PHOENIX',-1.92,1.50]],
+      INDUSTRIAL:[['BOROUGE',0.21,2.61],['MODON',-0.34,3.40],['IHC',-0.62,405.0],['FERTIGLOBE',-0.94,2.52],['ALPHADHABI',-1.28,12.10]],
+      CONSUMER:[['AGTHIA',0.18,5.80],['SPINNEYS',-0.41,1.62],['AMERICANA',-0.88,2.31],['ADNH',-1.12,0.80],['TALABAT',-1.74,1.40]],
+      HEALTH:[['PUREHEALTH',-0.92,3.40],['AMANAT',-1.04,1.10],['BURJEEL',-1.86,1.62],['SALAMA',-2.12,0.48]]
+    };
+    const US = {
+      TECH:[['NVDA',2.84,182.4],['AVGO',2.31,348.6],['AMD',1.92,212.3],['MSFT',1.24,512.8],['ORCL',0.88,246.1],['AAPL',0.42,238.5]],
+      COMMS:[['META',1.96,712.4],['NFLX',1.42,1184],['GOOGL',1.12,248.6],['TMUS',0.31,252.4],['DIS',-0.44,112.6]],
+      'CONS DISC':[['AMZN',1.62,231.8],['TSLA',1.18,412.6],['HD',0.52,402.1],['MCD',0.12,298.4],['NKE',-0.92,68.4]],
+      FINANCE:[['GS',1.04,782.6],['JPM',0.86,301.2],['MS',0.72,152.4],['V',0.38,348.2],['MA',0.21,586.4],['BAC',-0.18,49.8]],
+      INDUSTRY:[['GE',0.42,286.4],['CAT',0.18,452.6],['HON',-0.31,214.8],['UNP',-0.58,232.6],['BA',-1.42,198.2]],
+      ENERGY:[['SLB',-0.62,36.8],['COP',-0.88,92.4],['EOG',-1.04,118.6],['CVX',-1.36,152.4],['XOM',-1.58,112.8]],
+      HEALTH:[['LLY',-0.48,812.4],['ABBV',-0.82,212.6],['JNJ',-1.12,176.4],['MRK',-1.44,84.2],['PFE',-1.68,24.6],['UNH',-2.36,312.8]],
+      UTILITIES:[['NEE',-0.72,78.4],['SO',-1.04,92.6],['DUK',-1.21,122.4],['AEP',-1.56,108.2]]
+    };
+    this._all = { INDIA:IN, UAE:AE, US:US };
+    return this._all;
+  }
+  meta(){
+    return {
+      INDIA:{ name:'INDIA', idx:'NIFTY', lvl:1.12, cur:'₹', tz:'IST', base:[10,15], exch:'NSE India' },
+      UAE:{ name:'UAE', idx:'DFMGI', lvl:0.46, cur:'AED ', tz:'GST', base:[11,15], exch:'DFM & ADX, UAE' },
+      US:{ name:'US', idx:'S&P 500', lvl:0.38, cur:'$', tz:'ET', base:[10,15], exch:'NYSE & Nasdaq, US' }
+    };
+  }
+  step(){
+    const n = this.state.n + 1, d = Object.assign({}, this.state.drift), D = this.data()[this.state.mkt];
+    Object.keys(D).forEach((k, si) => D[k].forEach((x, i) => {
+      const r = Math.sin(n*12.9898 + si*78.233 + i*37.719) * 43758.5453; const u = (r - Math.floor(r)) - 0.5;
+      d[x[0]] = Math.max(-0.9, Math.min(0.9, (d[x[0]] || 0) + u * 0.16));
+    }));
+    this.setState({ drift: d, n });
+  }
+  renderVals() {
+    const P='#2BE08F', N='#FF5C6C', ALL=this.data(), MT=this.meta(), mk=this.state.mkt, D=ALL[mk], M=MT[mk], dr=this.state.drift;
+    const f = v => M.cur + (v >= 1000 ? Math.round(v).toLocaleString(mk==='INDIA'?'en-IN':'en-US') : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+    const pt = v => (v>=0?'+':'−') + Math.abs(v).toFixed(2) + '%';
+    const tint = (v, max) => { const k=Math.min(1,Math.abs(v)/max); return (v>=0?'rgba(43,224,143,':'rgba(255,92,108,') + (0.07+0.2*k).toFixed(2) + ')'; };
+    const secs = Object.keys(D).map(k => {
+      const st = D[k].map(x => { const pc = x[2]/(1+x[1]/100); const pct = x[1] + (dr[x[0]]||0); return { sym:x[0], pct, ltp: pc*(1+pct/100), sector:k }; });
+      return { name:k, pct: st.reduce((a,b)=>a+b.pct,0)/st.length, st, up: st.filter(s=>s.pct>0).length };
+    });
+    const NODE = [6, 448];
+    const curve = (x1,y1,x2,y2,j) => { const dx=(x2-x1)*0.5; return 'M'+x1+' '+y1.toFixed(1)+' C '+(x1+dx).toFixed(1)+' '+(y1+j).toFixed(1)+' '+(x2-dx).toFixed(1)+' '+(y2-j).toFixed(1)+' '+x2+' '+y2.toFixed(1)+' '; };
+    const half = (list, top, up) => {
+      const secTiles=[], stkTiles=[], cands=[]; let v1='', v2='', v3='';
+      list.forEach((s, i) => {
+        const sy = top + i*88, sc = sy + 38;
+        secTiles.push({ y: sy+'px', rank: (up?'▲ #':'▼ #')+(i+1), breadth: s.up+'/'+s.st.length, name:s.name, pct:pt(s.pct), col: s.pct>=0?P:N, bg: tint(s.pct,2.4), bd: up?'#1D5A41':'#5A1D27' });
+        for (let k=0;k<4;k++) v1 += curve(NODE[0], NODE[1], 22, sc + (k-1.5)*7, (k-1.5)*6);
+        const movers = s.st.slice().sort((a,b)=> up ? b.pct-a.pct : a.pct-b.pct).slice(0,4);
+        movers.forEach((m, j) => { const y = sy + j*19.6, yc = y + 8.5;
+          const strength = up ? m.pct : -m.pct, rel = up ? m.pct - s.pct : s.pct - m.pct;
+          const score = Math.max(1, Math.min(99, Math.round(40 + strength*9 + rel*7 + (up ? s.up : s.st.length - s.up)*2)));
+          cands.push({ m, y, yc, score }); for (let k=0;k<2;k++) v2 += curve(94, sc + (j-1.5)*6, 114, yc + (k-0.5)*3, (k-0.5)*3); });
+      });
+      const ranked = cands.slice().sort((a,b)=> b.score - a.score);
+      const picks = ranked.slice(0,2);
+      cands.forEach(c => { const isPick = picks.indexOf(c) >= 0;
+        stkTiles.push({ y: c.y+'px', sym:c.m.sym, pct:pt(c.m.pct), score:String(c.score), scCol: c.score>=70?'#F2C46D':'#9AA4B2', col: c.m.pct>=0?P:N, bg: tint(c.m.pct,4.5), bd: isPick ? '#F2C46D' : (up?'#1D5A41':'#5A1D27'), pick: isPick ? '★ ' : '' }); });
+      const finals = picks.map((c, fi) => {
+        const fy = top + fi*176, fc = fy + 85, m = c.m;
+        for (let k=0;k<4;k++) v3 += curve(216, c.yc + (k-1.5)*2, 234, fc + (k-1.5)*8, (k-1.5)*4);
+        const ent = m.ltp, sl = up ? ent*0.988 : ent*1.012, tgt = up ? ent*1.024 : ent*0.976;
+        const pc = m.ltp/(1+m.pct/100); const seed = m.sym.length*7 + fi;
+        const series = Array.from({length:30}, (_,k) => { if (k===29) return m.ltp; const r=Math.sin(seed*3.1+k*1.7)*0.35+Math.sin(k*0.6+seed)*0.25; return pc + (m.ltp-pc)*(k/29) + r*Math.abs(m.ltp-pc)*0.5; });
+        const all = series.concat([sl,tgt]); const hi=Math.max.apply(null,all), lo=Math.min.apply(null,all);
+        const Y = v => (4 + (hi - v)/(hi - lo || 1) * 80);
+        const pts = series.map((v,k) => (k*(112/29)).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+        const zTop = Math.min(Y(tgt), Y(ent)), zH = Math.abs(Y(tgt) - Y(ent));
+        return { y: fy+'px', sym:m.sym, sector:m.sector, pct:pt(m.pct), col: m.pct>=0?P:N, side: up?'BUY':'SELL', bd:'#F2C46D', bg: up?'rgba(43,224,143,.10)':'rgba(255,92,108,.10)',
+          pts, lastX:'112', score:String(c.score), lastY:Y(m.ltp).toFixed(1), tgtY:Y(tgt).toFixed(1), entY:Y(ent).toFixed(1), slY:Y(sl).toFixed(1), zoneTop:zTop.toFixed(1), zoneH:zH.toFixed(1),
+          entLbl: up?'BUY':'SELL', ent:f(ent), tgtLbl: 'EXIT', tgt:f(tgt), sl:f(sl),
+          aria: m.sym+' '+(up?'buy':'sell')+' setup: entry '+f(ent)+', exit target '+f(tgt)+', stop-loss '+f(sl) };
+      });
+      return { secTiles, stkTiles, finals, v1, v2, v3 };
+    };
+    const gain = secs.slice().sort((a,b)=>b.pct-a.pct).slice(0,4);
+    const lose = secs.slice().sort((a,b)=>a.pct-b.pct).slice(0,4);
+    const G = half(gain, 104, true), R = half(lose, 472, false);
+    const t = new Date(Date.UTC(2026,11,4,M.base[0],M.base[1],0) + this.state.n*1500);
+    const clock = String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0')+':'+String(t.getUTCSeconds()).padStart(2,'0')+' '+M.tz;
+    const mkts = ['INDIA','UAE','US'].map(k => { let sum=0, cnt=0; Object.keys(ALL[k]).forEach(sk => ALL[k][sk].forEach(x => { sum += (k===mk ? (dr[x[0]]||0) : 0); cnt++; }));
+      const v = MT[k].lvl + sum/cnt, on = k===mk; return { name:MT[k].name, idx:MT[k].idx, pct:pt(v), col:v>=0?P:N, on: on?'true':'false', bg: on?'#0F2A20':'#08110F', bd: on?'#2BE08F':'#13241E', pick:()=>this.setState({ mkt:k, drift:{}, n:0 }) }; });
+    return {
+      secTiles: G.secTiles.concat(R.secTiles), stkTiles: G.stkTiles.concat(R.stkTiles), finals: G.finals.concat(R.finals),
+      gV1:G.v1, gV2:G.v2, gV3:G.v3, rV1:R.v1, rV2:R.v2, rV3:R.v3,
+      topSec: gain[0].name+' '+pt(gain[0].pct), lowSec: lose[0].name+' '+pt(lose[0].pct), clock, mkts, mktName: M.name, exch: M.exch, blink: this.state.n % 2 ? '0.35' : '1'
+    };
+  }
+}
+
+// ================= Market Edge by BM · standalone app =================
+const BM_LOGO = 'data:image/png;base64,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';
+const BM_MARK = 'data:image/png;base64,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';
+const SESS = { INDIA:{ open:[9,15], len:375, start:150 }, UAE:{ open:[10,0], len:300, start:120 }, US:{ open:[9,30], len:390, start:150 } };
+const comp = new Component({});
+Object.assign(comp.state, { per: 4, charts: 2, pinned: {}, tab: 'money', mfN: 5, mfK: 2, mfSecs: {}, mfStks: {}, selSec: null, rank: 'price', pfMkt: 'INDIA', pfView: 'holdings' });
+const appEl = document.getElementById('app'), wrapEl = document.getElementById('wrap'), barEl = document.getElementById('bar');
+let queued = false;
+function scheduleRender(){ if (!queued){ queued = true; requestAnimationFrame(()=>{ queued = false; render(); }); } }
+const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P='#2BE08F', N='#FF5C6C', GOLD='#F2C46D', MUTED='#9AA4B2', BLUE='#5B8CFF';
+const pt = v => (v>=0?'+':'−') + Math.abs(v).toFixed(2) + '%';
+const tint = (v, max, base) => { const k=Math.min(1,Math.abs(v)/max); return (v>=0?'rgba(43,224,143,':'rgba(255,92,108,') + ((base||0.07)+0.2*k).toFixed(2) + ')'; };
+const hash = s => { let h=0; for (let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); };
+const nz = (h, m) => Math.sin(m*0.045 + (h%97)) * 0.6 + Math.sin(m*0.13 + (h%53)) * 0.3 + Math.sin(m*0.37 + (h%29)) * 0.15;
+const curve = (x1,y1,x2,y2) => { const dx=(x2-x1)*0.55; return 'M'+x1.toFixed(1)+' '+y1.toFixed(1)+' C '+(x1+dx).toFixed(1)+' '+y1.toFixed(1)+' '+(x2-dx).toFixed(1)+' '+y2.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+' '; };
+const initials = s => s.replace(/[^A-Z]/g,'').slice(0,2) || s.slice(0,2);
+
+function model(){
+  const S = comp.state, ALL = comp.data(), MT = comp.meta(), mk = S.mkt, D = ALL[mk], M = MT[mk], SS = SESS[mk], dr = S.drift;
+  const now = Math.min(SS.len, SS.start + S.n);
+  const fmt = v => M.cur + (v >= 1000 ? Math.round(v).toLocaleString(mk==='INDIA'?'en-IN':'en-US') : v >= 10 ? v.toFixed(2) : v.toFixed(3));
+  const sectors = Object.keys(D).map(k => {
+    const st = D[k].map(x => { const pc = x[2]/(1+x[1]/100), pct = x[1] + (dr[x[0]]||0), h = hash(x[0]);
+      return { sym:x[0], sector:k, pc, pct, ltp: pc*(1+pct/100), h, amp: 0.18 + Math.abs(pct)*0.12 }; });
+    st.forEach(x => {
+      x.buy = Math.max(12, Math.min(88, 50 + x.pct*7 + 6*Math.sin(x.h + S.n*0.07)));          // % of traded volume hitting the ask (buyers)
+      x.volX = 0.7 + Math.abs(x.pct)*0.45 + 0.3*Math.abs(Math.sin(x.h*1.3 + S.n*0.05));        // volume vs 20-day average
+      x.tv = ((x.h % 50) + 20) * 1e6 * x.volX * (now/SS.len);                                  // traded value so far
+      x.net = x.tv * (2*x.buy/100 - 1);                                                        // buy value − sell value
+      x.press = (x.buy - 50) * x.volX;                                                         // order pressure: + buying, − selling
+      x.imb = Math.exp((x.buy - 50)/22);                                                       // bid qty ÷ ask qty in the order book
+    });
+    const tvSum = st.reduce((a,b)=>a+b.tv,0);
+    return { name:k, pct: st.reduce((a,b)=>a+b.pct,0)/st.length, st, up: st.filter(s=>s.pct>0).length,
+      net: st.reduce((a,b)=>a+b.net,0), buy: st.reduce((a,b)=>a+b.tv*b.buy,0)/tvSum, tv: tvSum };
+  });
+  const money = x => { const a = Math.abs(x), sg = x<0?'−':'+'; return mk==='INDIA' ? (a>=1e7 ? sg+'₹'+(a/1e7).toFixed(1)+' Cr' : sg+'₹'+(a/1e5).toFixed(1)+' L') : (a>=1e6 ? sg+M.cur.trim()+' '+(a/1e6).toFixed(1)+'M' : sg+M.cur.trim()+' '+(a/1e3).toFixed(0)+'K'); };
+  const stocks = [].concat.apply([], sectors.map(s=>s.st));
+  const path = (s, m) => { if (m <= 0) return 0; const fr = m/now; return s.pct*Math.pow(fr,0.8) + s.amp*((nz(s.h,m)-nz(s.h,0)) - (nz(s.h,now)-nz(s.h,0))*fr); };
+  const bySec = sectors.slice().sort((a,b)=>b.pct-a.pct);
+  const byFlow = sectors.slice().sort((a,b)=>b.net-a.net);
+  const FLOW = S.rank === 'orders', base = FLOW ? byFlow : bySec;
+  const gain = base.slice(0,4), lose = base.slice().reverse().slice(0,4);
+  const maxPer = Math.max.apply(null, sectors.map(s=>s.st.length)), per = Math.min(S.per, maxPer);
+  const pick = (list, up) => { const out=[]; list.forEach(sec => {
+      (FLOW ? sec.st.slice().sort((a,b)=> up ? (b.press + (b.pct>0?100:0)) - (a.press + (a.pct>0?100:0)) : (a.press - (a.pct<0?100:0)) - (b.press - (b.pct<0?100:0))) : sec.st.slice().sort((a,b)=> up ? b.pct-a.pct : a.pct-b.pct)).slice(0, per).forEach(m => {
+        let score;
+        if (FLOW) { const agree = up ? (m.pct>0) : (m.pct<0), pr = up ? m.press : -m.press, mv = up ? m.pct : -m.pct; score = 30 + pr*0.9 + mv*6 + (agree?10:-15); }
+        else { const strength = up ? m.pct : -m.pct, rel = up ? m.pct - sec.pct : sec.pct - m.pct; score = 40 + strength*9 + rel*7 + (up ? sec.up : sec.st.length - sec.up)*2; }
+        out.push({ s:m, sec, up, score: Math.max(1, Math.min(99, Math.round(score))) }); }); });
+    return out; };
+  const gC = pick(gain, true), lC = pick(lose, false);
+  const choose = C => { const r = C.slice().sort((a,b)=>b.score-a.score); const pins = r.filter(c=>S.pinned[c.s.sym]); const auto = r.filter(c=>!S.pinned[c.s.sym]).slice(0, S.charts); return { auto, list: auto.concat(pins).sort((a,b)=>b.score-a.score) }; };
+  const gF = choose(gC), lF = choose(lC);
+  const t = SS.open[0]*60 + SS.open[1] + now;
+  const clock = String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0') + ' ' + M.tz;
+  const mkts = ['INDIA','UAE','US'].map(k => { let sum=0,cnt=0; Object.keys(ALL[k]).forEach(sk=>ALL[k][sk].forEach(x=>{ sum += (k===mk?(dr[x[0]]||0):0); cnt++; })); const v=MT[k].lvl+sum/cnt; return { k, name:MT[k].name, idx:MT[k].idx, pct:pt(v), col:v>=0?P:N, on:k===mk }; });
+  return { S, M, SS, mk, now, fmt, money, byFlow, FLOW, sectors, stocks, path, bySec, gain, lose, per, maxPer, gC, lC, gF, lF, clock, mkts,
+    upCount: stocks.filter(s=>s.pct>0).length, downCount: stocks.filter(s=>s.pct<=0).length };
+}
+
+// ---------- shared header ----------
+function header(v){
+  const S = v.S; let h = '';
+  h += `<div class="ab" style="left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;line-height:16px">
+    <div style="display:flex;align-items:center;gap:7px"><img src="${BM_MARK}" alt="" width="30" height="18" style="display:block"><span style="font-weight:700;font-size:13px;letter-spacing:.06em">MARKET EDGE</span></div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:${P}"><span style="width:7px;height:7px;border-radius:4px;background:${P};opacity:${S.n%2?0.35:1}"></span>${esc(v.clock)} · SIMULATED<button class="btn" data-act="settings" aria-label="Settings" style="width:28px;height:28px;justify-content:center;margin-left:2px;border:1px solid #173028;border-radius:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C5CDD8" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button><button class="btn" data-act="logout" aria-label="Sign out" style="width:28px;height:28px;justify-content:center;margin-left:2px;border:1px solid #173028;border-radius:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C5CDD8" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div></div>`;
+  h += `<div class="ab" style="left:12px;right:12px;top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px" role="group" aria-label="Market">`;
+  v.mkts.forEach(m => { h += `<button class="btn" data-act="mkt" data-v="${m.k}" aria-pressed="${m.on}" style="height:40px;border-radius:6px;padding:4px 8px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;border:1px solid ${m.on?P:'#13241E'};background:${m.on?'#0F2A20':'#08110F'}">
+    <span style="font-size:11px;font-weight:700;color:#E8ECF2">${esc(m.name)}</span><span class="nw" style="font-size:9px"><span style="color:${MUTED}">${esc(m.idx)} </span><span style="color:${m.col}">${esc(m.pct)}</span></span></button>`; });
+  h += `</div>`;
+  const lb = v.FLOW || S.tab==='orders' || S.tab==='money' ? v.byFlow : v.bySec, lead = lb[0], lag = lb[lb.length-1], flowLbl = v.FLOW || S.tab==='orders' || S.tab==='money';
+  h += `<div class="ab" style="left:12px;right:12px;top:80px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px">
+    <span><span style="color:${MUTED}">${flowLbl?'MOST BOUGHT':'LEADING'} </span><b>${esc(lead.name)}</b>${flowLbl?'':` <span style="color:${P}">${pt(lead.pct)}</span>`}</span>
+    <span><span style="color:${P}">▲ ${v.upCount}</span> <span style="color:${N}">▼ ${v.downCount}</span></span>
+    <span><span style="color:${MUTED}">${flowLbl?'MOST SOLD':'LAGGING'} </span><b>${esc(lag.name)}</b>${flowLbl?'':` <span style="color:${N}">${pt(lag.pct)}</span>`}</span></div>`;
+  const seg = (act, vals, cur, label) => `<div style="display:flex;align-items:center;gap:2px" role="group" aria-label="${label}"><span style="font-size:8px;color:${MUTED};margin-right:2px">${label}</span>` +
+    vals.map(x => `<button class="btn" data-act="${act}" data-v="${x}" aria-pressed="${x===cur}" style="min-width:25px;height:30px;border-radius:5px;justify-content:center;font-size:11px;font-weight:700;border:1px solid ${x===cur?P:'#173028'};background:${x===cur?P:'#060D0C'};color:${x===cur?'#04080A':'#C5CDD8'}">${x}</button>`).join('') + `</div>`;
+  if (S.tab === 'flow' || S.tab === 'setups') h += `<div class="ab" style="left:12px;right:12px;top:100px;display:flex;justify-content:space-between;align-items:center">${seg('per',[2,3,4,5,6].filter(x=>x<=v.maxPer),v.per,'SHARES')}${seg('charts',[1,2,3,4],S.charts,'CHARTS')}</div>`;
+  if (S.tab === 'flow' || S.tab === 'setups') h += `<div class="ab" style="left:12px;right:12px;top:136px;display:flex;align-items:center;gap:6px" role="group" aria-label="Rank by"><span style="font-size:8px;color:${MUTED};margin-right:2px">RANK BY</span>` +
+    [['price','PRICE MOVE'],['orders','ORDER FLOW']].map(([k,l]) => `<button class="btn" data-act="rank" data-v="${k}" aria-pressed="${S.rank===k}" style="flex:1;height:30px;border-radius:5px;justify-content:center;font-size:10px;font-weight:700;border:1px solid ${S.rank===k?P:'#173028'};background:${S.rank===k?P:'#060D0C'};color:${S.rank===k?'#04080A':'#C5CDD8'}">${l}</button>`).join('') + `</div>`;
+  return h;
+}
+
+// ---------- portfolio (stored on this device only) ----------
+const PF_SEED = [];
+const PF = { load(){ try { const raw = localStorage.getItem('me_portfolio'); if (raw == null) { this.save(PF_SEED); return PF_SEED.slice(); } return JSON.parse(raw); } catch(e){ return this._mem || (this._mem = PF_SEED.slice()); } },
+  save(a){ this._mem = a; try { localStorage.setItem('me_portfolio', JSON.stringify(a)); } catch(e){} } };
+const CUR = { INDIA:'₹', UAE:'AED ' };
+const money2 = (mk, v) => { const n = Math.abs(v), sg = v<0?'−':''; return sg + CUR[mk] + (n>=1000 ? Math.round(n).toLocaleString(mk==='INDIA'?'en-IN':'en-US') : n.toFixed(2)); };
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+function fundScore(f){ // returns {score 0..4 or null, notes[]}
+  let sc = 0, n = 0; const notes = [];
+  if (f.roe!=null){ n++; if (f.roe>=15){ sc++; notes.push('ROE '+f.roe+'% strong'); } else notes.push('ROE '+f.roe+'% weak'); }
+  if (f.de!=null){ n++; if (f.de<=0.5){ sc++; notes.push('low debt'); } else notes.push('debt '+f.de+'×'); }
+  if (f.eps!=null){ n++; if (f.eps>=12){ sc++; notes.push('EPS +'+f.eps+'%'); } else notes.push('EPS '+f.eps+'%'); }
+  if (f.pe!=null && f.spe!=null){ n++; if (f.pe<=f.spe){ sc++; notes.push('P/E below sector'); } else notes.push('P/E above sector'); }
+  return { score: n ? sc/n : null, n, notes };
+}
+function review(hd){
+  const mf = hd.type==='mf', cur = hd.cur, atr = cur*(mf?0.012:0.025);
+  const hasR = hd.hi>0 && hd.lo>0 && hd.hi>hd.lo;
+  const R = hasR && hd.hi > cur*1.01 ? hd.hi : cur + 3*atr;
+  let S = cur - 2.5*atr;
+  if (hasR){ const f382 = hd.hi - 0.382*(hd.hi-hd.lo), f50 = hd.hi - 0.5*(hd.hi-hd.lo); S = f382 < cur*0.99 ? f382 : f50 < cur*0.99 ? f50 : S; }
+  const T = Math.min(R + (R - S), hasR ? hd.hi*1.15 : Infinity);
+  const stop = S - 1.5*atr;
+  const inv = hd.qty*hd.avg, val = hd.qty*cur, pl = val-inv, plp = inv ? pl/inv*100 : 0;
+  const F = fundScore(hd), fundOK = F.score==null ? null : F.score >= 0.5;
+  let verdict, col, why;
+  if (mf){
+    if (plp >= 25){ verdict='REBALANCE'; col=GOLD; why='Up '+plp.toFixed(1)+'%. Consider booking 20–30% and moving it to a debt or liquid fund; keep the SIP running.'; }
+    else if (hasR && cur <= hd.hi*0.92){ verdict='ADD ON DIP'; col=P; why='NAV is '+((1-cur/hd.hi)*100).toFixed(1)+'% below its 52-week high. A lump-sum top-up near '+money2(hd.mkt,S)+' averages your cost down.'; }
+    else { verdict='CONTINUE SIP'; col='#5CC8FF'; why='No action needed. Keep investing on schedule and review yearly.'; }
+  } else {
+    if (plp >= 20 && cur >= R*0.97){ verdict='BOOK PARTIAL PROFIT'; col=GOLD; why='Up '+plp.toFixed(1)+'% and close to resistance. Book 30–50% near '+money2(hd.mkt,R)+', buy back near '+money2(hd.mkt,S)+'.'; }
+    else if (plp <= -30){ verdict='REVIEW · DEEP LOSS'; col=N; why='Down '+Math.abs(plp).toFixed(1)+'%. Check whether your reason for buying still holds. '+(/ETF|BEES|NIFTYBETA/i.test(hd.name)?'Add more only if your view on the underlying (gold, silver, index) still holds':'Average down only if the business is intact')+'; otherwise consider exiting on a bounce towards '+money2(hd.mkt,R)+'.'; }
+    else if (cur <= stop){ verdict='REVIEW / EXIT CHECK'; col=N; why='Price is below the review level. '+(fundOK===false?'Fundamentals are also weak, so exiting is worth considering.':'Re-check the business before adding more.'); }
+    else if (cur <= S*1.03 && fundOK!==false){ verdict='ADD ON DIPS'; col=P; why='Near support at '+money2(hd.mkt,S)+(fundOK?' with healthy fundamentals.':'.')+' Adding here lowers your average.'; }
+    else if (plp >= 10){ verdict='HOLD · TRAIL'; col='#5CC8FF'; why='In profit. Hold towards '+money2(hd.mkt,R)+'; raise your review level as the price rises.'; }
+    else { verdict='HOLD'; col='#5CC8FF'; why='Between support and resistance. Wait for '+money2(hd.mkt,R)+' to book or '+money2(hd.mkt,S)+' to add.'; }
+  }
+  return { R, S, T, stop, inv, val, pl, plp, verdict, col, why, F, hasR };
+}
+// sample fundamentals for the idea screen (SAMPLE values, not real company data)
+function sampleFund(sym){ const h = hash(sym); return { pe: 10 + h%32, roe: 6 + (h>>3)%26, de: ((h>>5)%16)/10, eps: -6 + (h>>7)%38 }; }
+function ideas(mk, v){
+  const D = comp.data()[mk], dr = comp.state.mkt===mk ? comp.state.drift : {}, out = [];
+  Object.keys(D).forEach(sec => {
+    const rows = D[sec].map(x => Object.assign({ sym:x[0], sector:sec, pct:x[1]+(dr[x[0]]||0), price:x[2]*(1+(dr[x[0]]||0)/100) }, sampleFund(x[0])));
+    const spe = rows.reduce((a,b)=>a+b.pe,0)/rows.length;
+    rows.forEach(r => { r.spe = +spe.toFixed(1); const F = fundScore(r); const buy = Math.max(12, Math.min(88, 50 + r.pct*7));
+      const priceSc = Math.max(0, Math.min(1, 0.5 + r.pct/6)) * 0.6 + (buy-50)/76;
+      r.score = Math.round(Math.max(1, Math.min(99, F.score*55 + priceSc*45 + 10))); r.F = F; r.buy = buy; out.push(r); });
+  });
+  return out.sort((a,b)=>b.score-a.score).slice(0, 8).map(r => { const up = 0.04 + r.score/99*0.10;
+    return Object.assign(r, { zLo: r.price*0.985, zHi: r.price, tgt: r.price*(1+up), stop: r.price*0.94, upside: up*100 }); });
+}
+function portfolio(v){
+  const S = v.S, mk = S.pfMkt, all = PF.load(), H = all.filter(h=>h.mkt===mk);
+  const seg = (act, items, cur) => items.map(([k,l]) => `<button class="sb ${cur===k?'on':''}" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join(' ');
+  let h = `<div id="pfRoot" class="pf" style="position:absolute;left:8px;right:8px;top:104px">`;
+  h += `<div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:10px"><div style="display:flex;gap:6px">${seg('pfMkt',[['INDIA','INDIA ₹'],['UAE','UAE AED']],mk)}</div><div style="display:flex;gap:6px">${seg('pfView',[['holdings','HOLDINGS'],['ideas','IDEAS']],S.pfView)}</div></div>`;
+  h += `${mk==='INDIA' && H.some(x=>x.src==='zerodha') ? `<div style="font-size:9px;line-height:13px;color:#7FC8FF;margin-bottom:8px">Imported from your Zerodha backup · prices as of 4 Dec, 12:42. Tap EDIT on a holding to update its price.</div>` : ''}<div style="font-size:8px;line-height:12px;color:${MUTED};margin-bottom:10px">Rule-based guidance from the numbers you enter. Not investment advice. Check with ${mk==='INDIA'?'a SEBI-registered':'an SCA-licensed'} adviser before acting. Your holdings are saved on this device only.</div>`;
+  if (S.pfView === 'holdings'){
+    const R = H.map(hd => ({ hd, r: review(hd) }));
+    const inv = R.reduce((a,b)=>a+b.r.inv,0), val = R.reduce((a,b)=>a+b.r.val,0), pl = val-inv, plp = inv ? pl/inv*100 : 0;
+    h += `<div class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:linear-gradient(135deg,${pl>=0?'rgba(43,224,143,.14)':'rgba(255,92,108,.14)'},#08110F 70%)">
+      <div><div class="k">INVESTED</div><b style="font-size:13px">${money2(mk,inv)}</b></div>
+      <div><div class="k">CURRENT VALUE</div><b style="font-size:13px">${money2(mk,val)}</b></div>
+      <div><div class="k">PROFIT / LOSS</div><b style="font-size:13px;color:${pl>=0?P:N}">${pl>=0?'+':''}${money2(mk,pl)}</b><div style="font-size:9px;color:${pl>=0?P:N}">${pt(plp)}</div></div></div>`;
+    h += `<div style="display:flex;gap:6px;margin-bottom:10px"><button class="sb on" data-act="pfAdd" style="flex:1">+ ADD SHARE / FUND</button>${H.length?'':`<button class="sb" data-act="pfDemo">LOAD EXAMPLE</button>`}</div>`;
+    if (!H.length) h += `<div class="card" style="font-size:11px;color:${MUTED};line-height:1.5">No ${mk==='INDIA'?'Indian':'UAE'} holdings yet. Add your shares and mutual funds with quantity, average buy price and current price. Add the 52-week high and low for sharper levels.</div>`;
+    R.sort((a,b)=>b.r.val-a.r.val).forEach(({hd, r}) => {
+      const mf = hd.type==='mf', wt = val ? r.val/val*100 : 0;
+      h += `<div class="card" style="border-color:${r.col}55">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="min-width:0"><div style="display:flex;align-items:center;gap:6px"><b class="nw" style="font-size:13px">${esc(hd.name)}</b><span class="k" style="border:1px solid #173028;border-radius:3px;padding:1px 4px">${mf?'MF':'SHARE'}</span></div>
+          <div style="font-size:9px;color:${MUTED};margin-top:3px">${hd.qty} ${mf?'units':'shares'} × ${money2(mk,hd.avg)} · now ${money2(mk,hd.cur)}</div></div>
+          <div style="text-align:right;flex:none"><b style="font-size:13px;color:${r.pl>=0?P:N}">${r.pl>=0?'+':''}${money2(mk,r.pl)}</b><div style="font-size:9px;color:${r.pl>=0?P:N}">${pt(r.plp)} · value ${money2(mk,r.val)}</div></div></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span class="pill" style="background:${r.col}">${r.verdict}</span>${r.F.score!=null?`<span class="k">FUNDAMENTALS ${Math.round(r.F.score*r.F.n)}/${r.F.n} OK</span>`:''}</div>
+        <div style="font-size:10px;line-height:1.5;color:#C5CDD8;margin-top:6px">${esc(r.why)}</div>
+        ${wt>=20?`<div style="font-size:9px;line-height:1.4;color:${GOLD};margin-top:4px">Large position: ${wt.toFixed(1)}% of this portfolio. A big move here swings your whole return.</div>`:''}
+        <div class="lv">
+          <div><span class="k" style="color:${GOLD}">BOOK PROFIT AT</span><b>${money2(mk,r.R)}</b></div>
+          <div><span class="k" style="color:${P}">BUY AGAIN AT</span><b>${money2(mk,r.S)}</b></div>
+          <div><span class="k" style="color:#5CC8FF">CAN REACH</span><b>${money2(mk,r.T)}</b></div>
+          <div><span class="k" style="color:${N}">REVIEW BELOW</span><b>${money2(mk,r.stop)}</b></div></div>
+        ${r.F.notes.length?`<div style="font-size:8px;color:${MUTED};margin-top:6px">${esc(r.F.notes.join(' · '))}</div>`:''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="font-size:8px;color:${MUTED}">${r.hasR?'Levels from your 52-week range':'Add 52-week high/low for sharper levels'}</span><button class="sb" data-act="pfEdit" data-v="${hd.id}">EDIT</button></div></div>`;
+    });
+  } else {
+    const L = ideas(mk, v);
+    h += `<div style="font-size:10px;font-weight:700;letter-spacing:.06em;margin:4px 0 8px;color:${P}">TOP RANKED · FUNDAMENTALS + PRICE + ORDER FLOW</div>`;
+    L.forEach((r,i) => {
+      h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div style="display:flex;align-items:center;gap:6px"><span class="k">${String(i+1).padStart(2,'0')}</span><b style="font-size:13px">${esc(r.sym)}</b></div><div class="k" style="margin-top:3px">${esc(r.sector)} · now ${money2(mk,r.price)} <span style="color:${r.pct>=0?P:N}">${pt(r.pct)}</span></div></div>
+        <div style="text-align:right"><span style="display:inline-flex;width:30px;height:30px;border-radius:15px;border:1.5px solid ${r.score>=70?GOLD:MUTED};align-items:center;justify-content:center;font-size:11px;font-weight:700">${r.score}</span><div class="k" style="margin-top:2px;color:${P}">+${r.upside.toFixed(1)}% potential</div></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${[['P/E '+r.pe+' vs '+r.spe, r.pe<=r.spe],['ROE '+r.roe+'%', r.roe>=15],['D/E '+r.de, r.de<=0.5],['EPS '+(r.eps>=0?'+':'')+r.eps+'%', r.eps>=12],['BUY '+r.buy.toFixed(0)+'%', r.buy>=55]].map(([t,ok])=>`<span style="font-size:8px;padding:2px 6px;border-radius:3px;border:1px solid ${ok?'#1D5A41':'#3A2A20'};color:${ok?P:MUTED}">${t}</span>`).join('')}</div>
+        <div class="lv"><div><span class="k">ENTRY ZONE</span><b>${money2(mk,r.zLo)}–${(r.zHi>=1000?Math.round(r.zHi).toLocaleString(mk==='INDIA'?'en-IN':'en-US'):r.zHi.toFixed(2))}</b></div>
+          <div><span class="k" style="color:${P}">TARGET</span><b>${money2(mk,r.tgt)}</b></div><div><span class="k" style="color:${N}">STOP</span><b>${money2(mk,r.stop)}</b></div><div><span class="k">RISK : REWARD</span><b>1:${(r.upside/6).toFixed(1)}</b></div></div></div>`;
+    });
+    h += `<div style="font-size:8px;line-height:12px;color:${MUTED};text-align:center;margin:4px 0 12px">Fundamentals here are SAMPLE values for the design, not real company data. Connect a fundamentals data source before relying on this list. A high score is not a guarantee of profit.</div>`;
+  }
+  h += `</div>`;
+  return { html:h, height:null };
+}
+
+// ---------- screen: money flow ----------
+function rng(seed){ let x = Math.sin(seed*9301 + 49297) * 233280; return x - Math.floor(x); }
+function moneyFlow(v){
+  const S = v.S; let h = '', g = '';
+  const NS = S.mfN, KS = S.mfK, selS = S.mfSecs, selK = S.mfStks, anyS = Object.keys(selS).length > 0, anyK = Object.keys(selK).length > 0;
+  const outAll = v.sectors.filter(s=>s.net<0).sort((a,b)=>a.net-b.net), inAll = v.sectors.filter(s=>s.net>0).sort((a,b)=>b.net-a.net);
+  const out = outAll.slice(0, NS), inn = inAll.slice(0, NS);
+  const totIn = inAll.reduce((a,b)=>a+b.net,0), totOut = -outAll.reduce((a,b)=>a+b.net,0), turnover = v.sectors.reduce((a,b)=>a+b.tv,0);
+  // ---- summary + controls ----
+  h += `<div class="ab" style="left:12px;right:12px;top:102px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+    <div style="border:1px solid #1D5A41;background:#06140F;border-radius:6px;padding:6px 8px"><div style="font-size:8px;color:${MUTED}">MONEY IN</div><div style="font-size:12px;font-weight:700;color:${P}">${esc(v.money(totIn))}</div></div>
+    <div style="border:1px solid #5A1D27;background:#14060A;border-radius:6px;padding:6px 8px"><div style="font-size:8px;color:${MUTED}">MONEY OUT</div><div style="font-size:12px;font-weight:700;color:${N}">${esc(v.money(-totOut))}</div></div>
+    <div style="border:1px solid #13241E;background:#08110F;border-radius:6px;padding:6px 8px"><div style="font-size:8px;color:${MUTED}">TURNOVER</div><div style="font-size:12px;font-weight:700">${esc(v.money(turnover).replace('+',''))}</div></div></div>`;
+  const seg = (act, vals, cur, label) => `<div style="display:flex;align-items:center;gap:3px" role="group" aria-label="${label}"><span style="font-size:8px;color:${MUTED};margin-right:2px">${label}</span>` +
+    vals.map(x => `<button class="btn" data-act="${act}" data-v="${x}" aria-pressed="${x===cur}" style="min-width:26px;height:30px;border-radius:5px;justify-content:center;font-size:11px;font-weight:700;border:1px solid ${x===cur?P:'#173028'};background:${x===cur?P:'#060D0C'};color:${x===cur?'#04080A':'#C5CDD8'}">${x}</button>`).join('') + `</div>`;
+  h += `<div class="ab" style="left:12px;right:12px;top:150px;display:flex;justify-content:space-between;align-items:center">${seg('mfN',[3,4,5,6],NS,'SECTORS')}${seg('mfK',[1,2,3,4,5,6],KS,'SHARES')}</div>`;
+  const nSel = Object.keys(selS).length + Object.keys(selK).length;
+  h += `<div class="ab" style="left:12px;right:12px;top:188px;display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:12px;color:${MUTED}"><span style="flex:1;min-width:0">%%MFSUM%%</span>${nSel?`<button class="btn" data-act="mfClear" style="height:24px;padding:0 8px;border-radius:4px;border:1px solid #7FC8FF;color:#7FC8FF;font-size:9px">CLEAR ${nSel}</button>`:''}</div>`;
+  h += `<div class="ab" style="left:4px;right:4px;top:212px;display:grid;grid-template-columns:70px 1fr 1fr 70px;font-size:8px;font-weight:700;letter-spacing:.04em;line-height:11px">
+    <span style="color:${N}">SHARES<br>SOLD</span><span style="color:${N};text-align:center">SECTORS<br>MONEY OUT</span><span style="color:${P};text-align:center">SECTORS<br>MONEY IN</span><span style="color:${P};text-align:right">SHARES<br>BOUGHT</span></div>`;
+  // ---- geometry ----
+  const TOP = 242, TH = 24, TG = 4, GG = 12, XS1 = 72, XB1 = 98, XB1R = 150, XB2 = 240, XB2R = 292, XS2 = 318;
+  const pickShares = (sec, up) => sec.st.filter(x => up ? x.net>0 : x.net<0).sort((a,b)=> up ? b.net-a.net : a.net-b.net).slice(0, KS);
+  const build = (list, up) => { let y = TOP + 78; return list.map(sec => { const sh = pickShares(sec, up), gh = Math.max(TH*2+TG, sh.length*TH + (sh.length-1)*TG);
+    const grp = { sec, y, h: gh, sh: sh.map((s,j)=>({ s, y: y + j*(TH+TG) })), cur:0 }; y += gh + GG; return grp; }); };
+  const L = build(out, false), R = build(inn, true);
+  let bottom = Math.max(L.length ? L[L.length-1].y + L[L.length-1].h : TOP, R.length ? R[R.length-1].y + R[R.length-1].h : TOP);
+  const fresh = sec => sec.st.reduce((a,x)=> a + (x.net>0 ? x.net*Math.max(0.05, x.volX-1) : 0), 0);
+  // ---- selection helpers ----
+  const secOn = name => !anyS || !!selS[name];
+  const stkOn = sym => !anyK || !!selK[sym];
+  const grpHasSel = grp => grp.sh.some(x => selK[x.s.sym]);
+  const delay = -((performance.now()/1000) % 1.6).toFixed(2);
+  g += `<defs><linearGradient id="mfg" gradientUnits="userSpaceOnUse" x1="${XB1R}" y1="0" x2="${XB2}" y2="0"><stop offset="0" stop-color="${N}"/><stop offset=".5" stop-color="#C9A86A"/><stop offset="1" stop-color="${P}"/></linearGradient></defs>`;
+  let rib = '', dots = '', bub = '', vn = 0; const tnow = performance.now()/1000;
+  const BC = { out:'#FF5C6C', in:'#2BE08F', new:'#F2C46D', leave:'#C9A0A8' };
+  const draw = (x1,y1,x2,y2,w,stroke,lit,kind) => { vn++; w = Math.max(0.8, w);
+    const d = curve(x1,y1,x2,y2);
+    // vein: faint body + a bundle of thin threads
+    rib += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w.toFixed(1)}" opacity="${lit?0.10:0.03}"/>`;
+    const nT = Math.max(2, Math.min(6, Math.round(w/3)+1));
+    for (let t = 0; t < nT; t++) { const off = (t - (nT-1)/2) * Math.min(w/nT, 3.2), wob = Math.sin(vn*1.7 + t*2.3) * Math.min(6, w*0.4);
+      rib += `<path d="${curve(x1, y1+off, x2, y2+off+wob*0.3).replace(/C (\S+) (\S+)/, (m,a,b)=>'C '+a+' '+(parseFloat(b)+wob).toFixed(1))}" fill="none" stroke="${stroke}" stroke-width="${lit?0.7:0.4}" opacity="${lit?0.55:0.08}"/>`; }
+    if (!lit) return;
+    // bubbles travelling through the vein
+    const nB = Math.max(1, Math.min(5, Math.round(w/2.5)));
+    for (let b = 0; b < nB; b++) { const dur = 2.2 + ((vn*7 + b*13) % 17)/10, ph = (vn*0.37 + b/nB) * dur, sz = 2 + ((vn + b*3) % 4), off = ((b % 3) - 1) * Math.min(w/3, 3);
+      const p = curve(x1, y1+off, x2, y2+off).trim(), del = -((tnow + ph) % dur).toFixed(2);
+      const anim = kind==='mid' ? 'travMid' : 'trav', col = BC[kind] || '#E8ECF2';
+      bub += `<span class="bub" style="width:${sz}px;height:${sz}px;margin:${-sz/2}px 0 0 ${-sz/2}px;offset-path:path('${p}');animation-name:${anim};animation-duration:${dur.toFixed(1)}s;animation-delay:${del}s;${kind==='mid'?'':`background:${col};box-shadow:0 0 ${sz+3}px ${col};`}opacity:.95"></span>`; } };
+  // share -> sector (left) and sector -> share (right)
+  const side = (grps, left) => grps.forEach(grp => { const tot = grp.sh.reduce((a,b)=>a+Math.abs(b.s.net),0) || 1; let cur = 0;
+    grp.sh.forEach(x => { const w = Math.max(1.5, Math.abs(x.s.net)/tot*grp.h*0.9), yc = x.y + TH/2, yb = grp.y + cur + w/2; cur += w;
+      const lit = secOn(grp.sec.name) && stkOn(x.s.sym);
+      if (left) draw(XS1, yc, XB1, yb, w, N, lit, 'out'); else draw(XB2R, yb, XS2, yc, w, P, lit, 'in'); }); });
+  side(L, true); side(R, false);
+  // split each sector's net flow: rotation (to/from other sectors) vs fresh money (entering / leaving the market)
+  const routes = [];
+  const freshPart = (sec, up) => sec.st.reduce((a,x)=> a + ((up ? x.net>0 : x.net<0) ? Math.abs(x.net)*Math.min(1, Math.max(0, x.volX-1)) : 0), 0);
+  R.forEach(rg => { const n = rg.sec.net; rg.newA = Math.min(n*0.85, freshPart(rg.sec, true)); rg.rotA = n - rg.newA; });
+  L.forEach(lg => { const n = -lg.sec.net; lg.leaveA = Math.min(n*0.85, freshPart(lg.sec, false)); lg.rotA = n - lg.leaveA; });
+  const sumRotO = L.reduce((a,b)=>a+b.rotA,0) || 1, sumRotI = R.reduce((a,b)=>a+b.rotA,0) || 1;
+  const sumNew = R.reduce((a,b)=>a+b.newA,0), sumLeave = L.reduce((a,b)=>a+b.leaveA,0);
+  // always-visible source (new money) and sink (leaving the market), pinned at the top of the flow
+  const NH = 60, newN = { y: TOP + 2, h: NH, cur: 0 }, leaveN = { y: TOP + 2, h: NH, cur: 0 };
+  // fresh streams first, so they enter at the top of each sector block
+  R.forEach(rg => { if (!(rg.newA > 0)) return; const wR = rg.h*(rg.newA/rg.sec.net), wN = NH*(rg.newA/(sumNew||1)), y1 = newN.y + newN.cur + wN/2, y2 = rg.y + rg.cur + wR/2; newN.cur += wN; rg.cur += wR; routes.push({ from:'NEW MONEY', to:rg.sec.name, amt:rg.newA, kind:'new', ym:(y1+y2)/2 });
+      draw(XB1R, y1, XB2, y2, (wN+wR)/2, GOLD, (anyS ? !!selS[rg.sec.name] : true) && (anyK ? grpHasSel(rg) : true), 'new'); });
+  L.forEach(lg => { if (!(lg.leaveA > 0)) return; const n = -lg.sec.net, wL = lg.h*(lg.leaveA/n), wN = NH*(lg.leaveA/(sumLeave||1)), y1 = lg.y + lg.cur + wL/2, y2 = leaveN.y + leaveN.cur + wN/2; lg.cur += wL; leaveN.cur += wN; routes.push({ from:lg.sec.name, to:'LEAVING MARKET', amt:lg.leaveA, kind:'leave', ym:(y1+y2)/2 });
+      draw(XB1R, y1, XB2, y2, (wL+wN)/2, '#C46A78', (anyS ? !!selS[lg.sec.name] : true) && (anyK ? grpHasSel(lg) : true), 'leave'); });
+  // rotation streams (estimated)
+  L.forEach(lg => { const n = -lg.sec.net; R.forEach(rg => {
+      const wL = lg.h*(lg.rotA/n)*(rg.rotA/sumRotI), wR = rg.h*(rg.rotA/rg.sec.net)*(lg.rotA/sumRotO), y1 = lg.y + lg.cur + wL/2, y2 = rg.y + rg.cur + wR/2; lg.cur += wL; rg.cur += wR;
+      routes.push({ from:lg.sec.name, to:rg.sec.name, amt: lg.rotA*(rg.rotA/sumRotI), amtIn: rg.rotA*(lg.rotA/sumRotO), kind:'rot', ym:(y1+y2)/2 });
+      const secLit = anyS ? (selS[lg.sec.name] || selS[rg.sec.name]) : true, stkLit = anyK ? (grpHasSel(lg) || grpHasSel(rg)) : true;
+      draw(XB1R, y1, XB2, y2, (wL+wR)/2, 'url(#mfg)', secLit && stkLit, 'mid'); }); });
+  // money linked to what you tapped: contrib[block] = amount flowing between that block and the selection
+  const contrib = {}; let focusTot = 0; const focusSecs = new Set();
+  if (anyS || anyK) {
+    const groups = L.concat(R), add = (k,a) => contrib[k] = (contrib[k]||0) + a;
+    const rAmt = (r, name) => r.to===name && r.amtIn != null ? r.amtIn : r.amt;
+    const routeTot = name => routes.filter(r => r.from===name || r.to===name).reduce((a,r)=>a+rAmt(r,name),0) || 1;
+    Object.keys(selS).forEach(name => { const g = groups.find(x=>x.sec.name===name); if (!g) return; focusSecs.add(name); focusTot += Math.abs(g.sec.net);
+      routes.forEach(r => { if (r.from===name) add(r.to, r.amt); else if (r.to===name) add(r.from, r.amtIn != null ? r.amtIn : r.amt); }); });
+    Object.keys(selK).forEach(sym => { let g = null, st = null; groups.forEach(x => { const f = x.sh.find(z=>z.s.sym===sym); if (f) { g = x; st = f.s; } }); if (!g) return;
+      const name = g.sec.name, tot = routeTot(name), a = Math.abs(st.net); focusTot += a;
+      routes.forEach(r => { if (r.from===name) add(r.to, a*rAmt(r,name)/tot); else if (r.to===name) add(r.from, a*rAmt(r,name)/tot); }); });
+  }
+  const linkLine = (name, isFocus) => { if (!(anyS || anyK)) return null;
+    if (isFocus) { const g = L.concat(R).find(x=>x.sec.name===name); return selS[name] && g ? { txt: v.money(Math.abs(g.sec.net)).replace(' ','').replace('+',''), pc:'100%', col:'#7FC8FF', pcCol:'#7FC8FF' } : { txt:'SELECTED', col:'#7FC8FF' }; }
+    const c = contrib[name]; return c ? { txt: v.money(c).replace('+','').replace('−','').replace(' ',''), pc: (c/(focusTot||1)*100).toFixed(1) + '%', col:'#F2C46D' } : { txt:'—', col:MUTED }; };
+  const lnHtml = ln => `<span class="nw" style="font-size:7px;line-height:9px;color:${ln.col};max-width:100%">${esc(ln.txt)}</span>${ln.pc ? `<b style="font-size:8px;line-height:10px;color:${ln.pcCol||'#F2C46D'}">${ln.pc}</b>` : ''}`;
+  const nodeBox = (n, x, label, amt, col, bgc, zero) => `<div class="ab" style="left:${x}px;top:${n.y}px;width:52px;height:${n.h}px;border-radius:5px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;padding:2px;opacity:${zero?0.55:1};border:1px solid ${col};background:linear-gradient(${bgc},${bgc}),#04080A">
+      <b style="font-size:8px;line-height:10px;color:#E8ECF2">${label}</b><span style="font-size:8px;color:${col}">${esc(v.money(amt))}</span>${(()=>{ const k = label.indexOf('NEW')===0 ? 'NEW MONEY' : 'LEAVING MARKET', ln = linkLine(k, false); return ln ? lnHtml(ln) : ''; })()}</div>`;
+  let nmBlock = nodeBox(newN, XB1, 'NEW<br>MONEY', sumNew, GOLD, 'rgba(242,196,109,.22)', !(sumNew>0)) + nodeBox(leaveN, XB2, 'LEAVING<br>MARKET', -sumLeave, '#E07A88', 'rgba(196,106,120,.22)', !(sumLeave>0));
+  h += `<div class="ab" style="left:4px;width:${XB1-10}px;top:${TOP+10}px;font-size:7px;line-height:10px;color:${GOLD};text-align:right">fresh buying<br>entering ▶</div><div class="ab" style="left:${XB2R+6}px;width:${390-XB2R-10}px;top:${TOP+10}px;font-size:7px;line-height:10px;color:#E07A88">◀ fresh selling<br>leaving</div>`;
+  g += rib + dots;
+  // a share's part of its sector = its flow ÷ all same-direction flow in that sector
+  const sidePart = (st, sec) => { const tot = sec.st.filter(x => Math.sign(x.net)===Math.sign(st.net)).reduce((a,x)=>a+Math.abs(x.net),0) || 1; return Math.abs(st.net)/tot; };
+  // sector blocks
+  const blkOut = L.reduce((a,b)=>a-b.sec.net,0) || 1, blkIn = R.reduce((a,b)=>a+b.sec.net,0) || 1;
+  const block = (grp, x, left) => { const c = left?N:P, on = !!selS[grp.sec.name], isF = on || grpHasSel(grp), ln = linkLine(grp.sec.name, isF), dim = ln && !isF && !contrib[grp.sec.name];
+    return `<button class="btn" data-act="mfSec" data-v="${esc(grp.sec.name)}" aria-pressed="${on}" aria-label="${esc(grp.sec.name)}, net ${esc(v.money(grp.sec.net))}. ${on?'Unselect':'Select'}" style="position:absolute;left:${x}px;top:${grp.y}px;width:52px;height:${grp.h}px;border-radius:5px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:2px;text-align:center;opacity:${dim?0.35:1};border:1px solid ${on?'#7FC8FF':c};background:linear-gradient(${left?'rgba(255,92,108,.28)':'rgba(43,224,143,.28)'},${left?'rgba(255,92,108,.28)':'rgba(43,224,143,.28)'}),#04080A">
+      <b class="nw" style="font-size:8px;color:#E8ECF2;max-width:100%">${esc(grp.sec.name)}</b><span style="font-size:8px;color:${c}">${esc(v.money(grp.sec.net))}</span>${ln ? lnHtml(ln) : `<span style="font-size:7px;color:#E8ECF2">${(Math.abs(grp.sec.net)/(left?blkOut:blkIn)*100).toFixed(0)}% of ${left?'out':'in'}</span>`}${grp.h>=64?`<span style="font-size:7px;color:${MUTED}">${pt(grp.sec.pct)}</span>`:''}</button>`; };
+  // share tiles
+  const tile = (x, left, grp) => { const s = x.s, c = left?N:P, on = !!selK[s.sym], gF = !!selS[grp.sec.name] || grpHasSel(grp), active = anyS || anyK, gc = contrib[grp.sec.name] || 0;
+    const linkAmt = active && !gF ? gc * sidePart(s, grp.sec) : 0, dim = active && !on && !gF && !(linkAmt > 0) || (active && gF && anyK && !on && !selS[grp.sec.name]);
+    const line2 = active && !gF ? (linkAmt > 0 ? `<span class="nw" style="font-size:7px;line-height:9px;color:#F2C46D;max-width:100%">${esc(v.money(linkAmt).replace('+','').replace('−','').replace(' ',''))} ${(linkAmt/(focusTot||1)*100).toFixed(1)}%</span>` : `<span style="font-size:7px;line-height:9px;color:${MUTED}">—</span>`) : null;
+    return `<button class="btn" data-act="mfStk" data-v="${esc(s.sym)}" aria-pressed="${on}" aria-label="${esc(s.sym)}, ${esc(grp.sec.name)}, net ${esc(v.money(s.net))}. ${on?'Unselect':'Select'}" style="position:absolute;left:${left?4:XS2}px;top:${x.y}px;width:68px;height:${TH}px;border-radius:4px;flex-direction:column;justify-content:center;align-items:${left?'flex-start':'flex-end'};gap:0;padding:0 4px;opacity:${dim?0.35:1};border:1px solid ${on?'#7FC8FF':(left?'#5A1D27':'#1D5A41')};background:linear-gradient(${tint(s.pct,4.5,0.08)},${tint(s.pct,4.5,0.08)}),#04080A">
+      <b class="nw" style="font-size:8px;color:#E8ECF2;max-width:100%;line-height:10px">${on?'◆ ':''}${esc(s.sym)}</b>${line2 || `<span class="nw" style="font-size:7px;line-height:9px;color:${c};max-width:100%">${esc(v.money(s.net).replace(' ',''))} ${(sidePart(s, grp.sec)*100).toFixed(0)}%</span>`}</button>`; };
+  let flowLabels = '';
+  if (anyS || anyK) {
+    const keySecs = new Set(Object.keys(selS)); if (anyK) L.concat(R).forEach(g => { if (grpHasSel(g)) keySecs.add(g.sec.name); });
+    const secTot = name => { const g = L.concat(R).find(x=>x.sec.name===name); return g ? Math.abs(g.sec.net) : 1; };
+    const labs = routes.filter(r => keySecs.has(r.from) || keySecs.has(r.to)).map(r => { const base = keySecs.has(r.from) && r.from!=='NEW MONEY' ? r.from : r.to;
+        return { r, pc: r.amt/secTot(base)*100, y: r.ym }; }).filter(x => x.pc >= 2).sort((a,b)=>a.y-b.y);
+    for (let i = 1; i < labs.length; i++) if (labs[i].y < labs[i-1].y + 15) labs[i].y = labs[i-1].y + 15;
+    flowLabels = labs.map(x => { const col = x.r.kind==='new' ? GOLD : x.r.kind==='leave' ? '#E07A88' : '#E8C27A';
+      return `<div class="ab" style="left:${(XB1R+XB2)/2-44}px;top:${(x.y-7).toFixed(1)}px;width:88px;height:14px;border-radius:7px;background:rgba(4,8,10,.88);border:1px solid ${col};display:flex;align-items:center;justify-content:center;gap:4px;font-size:7px;line-height:12px;color:#E8ECF2;pointer-events:none"><b>${x.pc.toFixed(0)}%</b><span style="color:${col}">${esc(v.money(x.r.amt).replace('+','').replace(' ',''))}</span></div>`; }).join('');
+  }
+  {
+    let sum = '';
+    if (anyS || anyK) {
+      const names = Object.keys(contrib).filter(k => !focusSecs.has(k)), tot = names.reduce((a,k)=>a+contrib[k],0);
+      const what = [...focusSecs].concat(Object.keys(selK)).join(' + ');
+      const internal = routes.filter(r => focusSecs.has(r.from) && focusSecs.has(r.to)).reduce((a,r)=>a + r.amt + (r.amtIn != null ? r.amtIn : r.amt), 0);
+      const all = tot + internal;
+      sum = `<b style="color:#E8ECF2">${esc(what)}</b> <span style="color:#7FC8FF">${esc(v.money(focusTot).replace('+',''))}</span> → ${names.length} place${names.length===1?'':'s'} = <b style="color:#F2C46D">${esc(v.money(tot).replace('+',''))} · ${(tot/(focusTot||1)*100).toFixed(0)}%</b>${internal>0 ? ` + <span style="color:#7FC8FF">${esc(v.money(internal).replace('+',''))} between them</span>` : ''}${Math.abs(all-focusTot)/(focusTot||1) < 0.02 ? ' <span style="color:#2BE08F">✓</span>' : ''}`;
+    } else sum = 'Tap sectors and shares to follow them · select as many as you like';
+    h = h.replace('%%MFSUM%%', sum);
+  }
+  let blocks = L.map(gp => block(gp, XB1, true)).join('') + R.map(gp => block(gp, XB2, false)).join('');
+  let tiles = L.map(gp => gp.sh.map(x => tile(x, true, gp)).join('')).join('') + R.map(gp => gp.sh.map(x => tile(x, false, gp)).join('')).join('');
+  h += `<svg class="ab" style="left:0;top:0;clip-path:inset(${TOP-6}px 0 0 0)" width="390" height="${bottom+10}" aria-hidden="true">${g}</svg><div aria-hidden="true" class="ab" style="left:0;top:0;width:390px;height:${bottom+10}px;clip-path:inset(${TOP-6}px 0 0 0);pointer-events:none">${bub}</div>` + blocks + tiles + nmBlock;
+  if (!L.length || !R.length) h += `<div class="ab" style="left:12px;right:12px;top:${TOP+40}px;text-align:center;font-size:11px;color:${MUTED}">Money is moving one way only right now: no rotation to show.</div>`;
+  let y = Math.max(bottom, TOP+60) + 22;
+  // ---- where the money goes: amount and % per route ----
+  {
+    const totFlow = routes.reduce((a,r)=>a+r.amt,0) || 1;
+    const colOf = r => r.kind==='new' ? GOLD : r.kind==='leave' ? '#E07A88' : '#C9A86A';
+    const row = (label, amt, pc, col, lit) => { const o = `<div class="ab" style="left:8px;top:${y}px;width:374px;height:24px;display:flex;align-items:center;gap:8px;padding:0 6px;box-sizing:border-box;font-size:9px;border-radius:4px;background:${lit?'#060D0C':'transparent'}">
+        <span class="nw" style="width:150px;color:#E8ECF2">${label}</span>
+        <span style="flex:1;height:6px;background:#13241E;border-radius:3px;display:flex"><span style="width:${Math.max(2,pc).toFixed(0)}%;background:${col};border-radius:3px"></span></span>
+        <b style="width:44px;text-align:right;color:#E8ECF2">${pc.toFixed(1)}%</b><span style="width:66px;text-align:right;color:${col}">${esc(v.money(amt).replace('+','').replace('−',''))}</span></div>`; y += 25; return o; };
+    const picked = Object.keys(selS).filter(n => L.some(g=>g.sec.name===n) || R.some(g=>g.sec.name===n));
+    if (false && picked.length) {
+      h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>WHERE THE MONEY GOES</b><span style="color:${MUTED}">amount · % of the sector's flow</span></div>`; y += 20;
+      picked.forEach(name => {
+        const isOut = L.some(g=>g.sec.name===name), sec = (isOut ? L : R).find(g=>g.sec.name===name).sec, tot = Math.abs(sec.net) || 1;
+        const rs = routes.filter(r => isOut ? r.from===name : r.to===name).sort((a,b)=>b.amt-a.amt);
+        h += `<div class="ab" style="left:8px;top:${y}px;width:374px;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;border-left:3px solid ${isOut?N:P};font-size:10px"><b>${esc(name)} <span style="font-weight:400;color:${MUTED}">${isOut?'money out goes to':'money in comes from'}</span></b><b style="color:${isOut?N:P}">${esc(v.money(sec.net))}</b></div>`; y += 28;
+        rs.forEach((r,i) => { h += row((isOut?'→ ':'← ') + esc(isOut ? r.to : r.from), r.amt, r.amt/tot*100, colOf(r), i%2===0); });
+        y += 8; });
+    }
+    const pickedK = Object.keys(selK).map(sym => { for (const g of L) { const x = g.sh.find(z=>z.s.sym===sym); if (x) return { s:x.s, g, out:true }; } for (const g of R) { const x = g.sh.find(z=>z.s.sym===sym); if (x) return { s:x.s, g, out:false }; } return null; }).filter(Boolean);
+    if (false && pickedK.length) {
+      if (!picked.length) { h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>WHERE THE MONEY GOES</b><span style="color:${MUTED}">amount · % of the share's flow</span></div>`; y += 20; }
+      pickedK.forEach(({ s:st, g, out }) => { const name = g.sec.name, share = sidePart(st, g.sec);
+        const rs = routes.filter(r => out ? r.from===name : r.to===name).sort((a,b)=>b.amt-a.amt), tot = rs.reduce((a,r)=>a+r.amt,0) || 1;
+        h += `<div class="ab" style="left:8px;top:${y}px;width:374px;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;border-left:3px solid #7FC8FF;font-size:10px"><b>◆ ${esc(st.sym)} <span style="font-weight:400;color:${MUTED}">${(share*100).toFixed(0)}% of ${esc(name)} ${out?'selling':'buying'} · ${out?'goes to':'comes from'}</span></b><b style="color:${out?N:P}">${esc(v.money(st.net))}</b></div>`; y += 28;
+        rs.forEach((r,i) => { const amt = Math.abs(st.net) * r.amt/tot; h += row((out?'→ ':'← ') + esc(out ? r.to : r.from), amt, r.amt/tot*100, colOf(r), i%2===0); });
+        y += 8; });
+    }
+    if (!picked.length && !pickedK.length) {
+      h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>TOP MONEY ROUTES</b><span style="color:${MUTED}">amount · % of all flow shown · tap a sector for its detail</span></div>`; y += 20;
+      routes.slice().sort((a,b)=>b.amt-a.amt).slice(0,10).forEach((r,i) => { h += row(esc(r.from)+' → '+esc(r.to), r.amt, r.amt/totFlow*100, colOf(r), i%2===0); });
+    }
+    y += 12;
+  }
+  // ---- new money entering / money leaving: two separate sections ----
+  const section = (up) => {
+    const col = up ? GOLD : '#E07A88', title = up ? '★ NEW MONEY ENTERING' : '▼ MONEY LEAVING THE MARKET';
+    const secs = v.sectors.map(sec => ({ sec, f: freshPart(sec, up) })).filter(x=>x.f>0).sort((a,b)=>b.f-a.f).slice(0,5);
+    const stks = v.stocks.filter(x => (up ? x.net>0 : x.net<0) && x.volX>1.1).map(x => ({ x, f: Math.abs(x.net)*(x.volX-1) })).sort((a,b)=>b.f-a.f).slice(0,6);
+    const total = v.sectors.reduce((a,sec)=>a+freshPart(sec, up),0);
+    let o = `<div class="ab" style="left:8px;right:8px;top:${y}px;height:2px;background:${col};opacity:.5"></div>`; y += 10;
+    o += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;align-items:baseline;font-size:9px;letter-spacing:.06em;line-height:14px"><b style="color:${col}">${title}</b><span style="text-align:right"><b style="font-size:12px;color:${col}">${esc(v.money(up?total:-total))}</b><br><span style="font-size:7px;color:${MUTED};letter-spacing:0">whole market · ${esc(v.money(up?sumNew:-sumLeave))} in the sectors above</span></span></div>`; y += 30;
+    o += `<div class="ab" style="left:12px;right:12px;top:${y}px;font-size:9px;line-height:13px;color:#C5CDD8">${up
+      ? 'Fresh buying: money coming in with above-normal volume into rising shares, not just moved over from other sectors.'
+      : 'Fresh selling: money going out with above-normal volume from falling shares, not just moved into other sectors.'}</div>`; y += 32;
+    const mx = secs.length ? secs[0].f : 1;
+    secs.forEach((r,i) => { o += `<button class="btn" data-act="mfSec" data-v="${esc(r.sec.name)}" aria-pressed="${!!selS[r.sec.name]}" style="position:absolute;left:8px;top:${y}px;width:374px;height:24px;padding:0 6px;gap:8px;font-size:9px;border-radius:4px;border:1px solid ${selS[r.sec.name]?'#7FC8FF':'transparent'};background:${i%2?'transparent':'#060D0C'}">
+        <span style="width:14px;color:${MUTED}">${i+1}</span><b class="nw" style="width:78px;color:#E8ECF2">${esc(r.sec.name)}</b><span style="width:52px;color:${r.sec.pct>=0?P:N}">${pt(r.sec.pct)}</span>
+        <span style="flex:1;height:6px;background:#13241E;border-radius:3px;display:flex"><span style="width:${(r.f/mx*100).toFixed(0)}%;background:${col};border-radius:3px"></span></span><span style="width:70px;text-align:right;color:${col}">${esc(v.money(up?r.f:-r.f))}</span></button>`; y += 26; });
+    if (!secs.length) { o += `<div class="ab" style="left:12px;top:${y}px;font-size:10px;color:${MUTED}">${up?'No fresh buying right now.':'No fresh selling right now.'}</div>`; y += 20; }
+    y += 6;
+    o += `<div class="ab" style="left:8px;top:${y}px;width:374px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">` + stks.map(r => { const s = r.x, on = !!selK[s.sym];
+        return `<button class="btn" data-act="mfStk" data-v="${esc(s.sym)}" aria-pressed="${on}" style="height:40px;border-radius:5px;padding:4px 6px;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;border:1px solid ${on?'#7FC8FF':(up?'#5A4A20':'#5A1D27')};background:linear-gradient(${up?'rgba(242,196,109,.10)':'rgba(224,122,136,.10)'},${up?'rgba(242,196,109,.10)':'rgba(224,122,136,.10)'}),#04080A">
+          <span style="display:flex;justify-content:space-between;font-size:9px"><b class="nw" style="color:#E8ECF2">${on?'◆ ':''}${esc(s.sym)}</b><span style="color:${up?P:N}">${esc(v.money(s.net))}</span></span>
+          <span style="display:flex;justify-content:space-between;font-size:7px;color:${MUTED}"><span class="nw">${esc(s.sector)} · ${pt(s.pct)}</span><span style="color:${col}">VOL ${s.volX.toFixed(1)}×</span></span></button>`; }).join('') + `</div>`;
+    y += Math.ceil(stks.length/2)*46 + 18;
+    return o; };
+  h += section(true) + section(false);
+  // ---- share details table ----
+  const shown = []; L.forEach(gp => gp.sh.forEach(x => shown.push({ x:x.s, sec:gp.sec, up:false }))); R.forEach(gp => gp.sh.forEach(x => shown.push({ x:x.s, sec:gp.sec, up:true })));
+  const rows = shown.filter(r => (!anyS || selS[r.sec.name]) && (!anyK || selK[r.x.sym]));
+  h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>SHARE DETAILS</b><span style="color:${MUTED}">${rows.length} of ${shown.length} in view</span></div>`; y += 18;
+  h += `<div class="ab" style="left:8px;top:${y}px;width:374px;display:grid;grid-template-columns:1.5fr 1fr .9fr .8fr .7fr 1.1fr;gap:4px;font-size:7px;letter-spacing:.04em;color:${MUTED};padding:0 6px;box-sizing:border-box"><span>SHARE</span><span>SECTOR</span><span style="text-align:right">PRICE</span><span style="text-align:right">MOVE</span><span style="text-align:right">BUY%</span><span style="text-align:right">NET FLOW</span></div>`; y += 14;
+  rows.forEach((r,i) => { const s = r.x, c = r.up?P:N;
+    h += `<div class="ab" style="left:8px;top:${y}px;width:374px;height:24px;display:grid;grid-template-columns:1.5fr 1fr .9fr .8fr .7fr 1.1fr;gap:4px;align-items:center;font-size:9px;padding:0 6px;box-sizing:border-box;border-left:2px solid ${c};background:${i%2?'transparent':'#060D0C'}">
+      <b class="nw">${esc(s.sym)}</b><span class="nw" style="font-size:8px;color:${MUTED}">${esc(r.sec.name)}</span><span style="text-align:right">${esc(v.fmt(s.ltp))}</span><span style="text-align:right;color:${s.pct>=0?P:N}">${pt(s.pct)}</span><span style="text-align:right;color:${s.buy>=50?P:N}">${s.buy.toFixed(0)}%</span><span style="text-align:right;color:${c}">${esc(v.money(s.net))}</span></div>`; y += 26; });
+  if (!rows.length) { h += `<div class="ab" style="left:12px;top:${y}px;font-size:10px;color:${MUTED}">Nothing matches the current selection.</div>`; y += 20; }
+  y += 14;
+  // ---- live big orders, filtered by selection ----
+  h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>● LIVE BIG ORDERS</b><span style="color:${MUTED}">${anyS||anyK?'your selection · ':''}newest first</span></div>`; y += 18;
+  let pool = v.stocks.filter(x => (!anyS || selS[x.sector]) && (!anyK || selK[x.sym])); if (!pool.length) pool = v.stocks;
+  const tot = pool.reduce((a,b)=>a+b.tv,0), mins = v.SS.open[0]*60 + v.SS.open[1] + v.now;
+  for (let k = 0; k < 6; k++) { const idx = S.n*3 + 2 - k; let r = rng(idx)*tot, st = pool[0];
+    for (const x of pool) { r -= x.tv; if (r <= 0) { st = x; break; } }
+    const buy = rng(idx+0.5)*100 < st.buy, amt = st.tv*(0.02 + 0.08*rng(idx+0.7)), c = buy?P:N;
+    const tm = mins - Math.floor(k/3), sec = Math.max(0, 58 - (k%3)*19 - Math.floor(rng(idx+0.9)*15));
+    h += `<div class="ab" style="left:8px;top:${y}px;width:374px;height:22px;border-radius:4px;display:flex;align-items:center;gap:8px;padding:0 6px;box-sizing:border-box;font-size:9px;border-left:2px solid ${c};${k===0?'animation:flashIn 1.4s ease-out;':''}background:${k%2?'transparent':'#060D0C'}">
+      <span style="color:${MUTED};width:50px">${String(Math.floor(tm/60)).padStart(2,'0')}:${String(tm%60).padStart(2,'0')}:${String(sec).padStart(2,'0')}</span>
+      <b class="nw" style="width:92px">${esc(st.sym)}</b><span class="nw" style="width:64px;color:${MUTED};font-size:8px">${esc(st.sector)}</span>
+      <span style="width:34px;font-weight:700;color:${c}">${buy?'BUY':'SELL'}</span><span style="flex:1;text-align:right;color:${c}">${esc(v.money(buy?amt:-amt))}</span></div>`; y += 24; }
+  y += 10;
+  h += `<div class="ab" style="left:12px;right:12px;top:${y}px;font-size:8px;line-height:12px;color:${MUTED};text-align:center">Every trade has a buyer and a seller. "Money in/out" = buyer-initiated minus seller-initiated trade value. The middle streams estimate sector rotation; they are not a record of who sold to whom. "New money" = buying beyond what left the shown sectors, and shares where buying comes with above-normal volume. Simulated until a live feed is connected.</div>`;
+  return { html:h, height:y+44 };
+}
+
+// ---------- screen 0: orders ----------
+function orders(v){
+  const S = v.S; let h = '', y = 104;
+  const sec = (title, sub, col) => { const o = `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.06em;line-height:14px"><b style="color:${col}">${title}</b><span style="color:${MUTED}">${sub}</span></div>`; y += 20; return o; };
+  // sectors by net order flow (diverging bars)
+  h += sec('SECTORS · NET ORDER FLOW', 'buy value − sell value', '#E8ECF2');
+  const mxN = Math.max.apply(null, v.byFlow.map(s=>Math.abs(s.net))) || 1, CX = 270;
+  v.byFlow.forEach((s, i) => { const w = Math.abs(s.net)/mxN*50, c = s.net>=0?P:N, tag = i<4 ? '▲ BUYING' : i>=v.byFlow.length-4 ? '▼ SELLING' : '';
+    h += `<div class="ab" style="left:12px;top:${y}px;width:366px;height:20px;font-size:9px;line-height:20px">
+      <span class="ab nw" style="left:0;width:84px;font-weight:700">${esc(s.name)}</span>
+      <span class="ab" style="left:84px;width:56px;text-align:right;color:${s.pct>=0?P:N}">${pt(s.pct)}</span>
+      <span class="ab" style="left:146px;width:44px;color:${s.buy>=50?P:N}">B${s.buy.toFixed(0)}%</span>
+      <span class="ab" style="left:${CX-12 + (s.net>=0?0:-w)}px;top:6px;width:${w.toFixed(1)}px;height:8px;border-radius:2px;background:${c};opacity:.85"></span>
+      <span class="ab" style="left:${CX-12}px;top:0;width:1px;height:20px;background:#2A3A34"></span>
+      <span class="ab" style="right:0;color:${c};font-size:8px">${tag}</span></div>`; y += 22; });
+  y += 10;
+  const list = (rows, up) => { rows.forEach((x, i) => { const c = up?P:N, pin = !!S.pinned[x.sym];
+      h += `<button class="btn" data-act="pin" data-v="${esc(x.sym)}" aria-pressed="${pin}" aria-label="${esc(x.sym)}, ${pt(x.pct)}, buyers ${x.buy.toFixed(0)} percent. ${pin?'Unpin':'Pin'} chart" style="position:absolute;left:8px;top:${y}px;width:374px;height:40px;border-radius:6px;padding:0 8px;gap:8px;border:1px solid ${pin?'#7FC8FF':up?'#1D5A41':'#5A1D27'};background:linear-gradient(${tint(x.pct,4.5,0.06)},${tint(x.pct,4.5,0.06)}),#04080A">
+        <span style="width:16px;font-size:9px;color:${MUTED}">${String(i+1).padStart(2,'0')}</span>
+        <span style="width:96px;display:flex;flex-direction:column;gap:1px"><b class="nw" style="font-size:11px;color:#E8ECF2">${pin?'◆ ':''}${esc(x.sym)}</b><span class="nw" style="font-size:8px;color:${MUTED}">${esc(x.sector)}</span></span>
+        <span style="width:54px;font-size:11px;font-weight:700;color:${c}">${pt(x.pct)}</span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="display:flex;height:6px;border-radius:3px;overflow:hidden"><span style="width:${x.buy.toFixed(0)}%;background:${P}"></span><span style="flex:1;background:${N}"></span></span>
+          <span style="display:flex;justify-content:space-between;font-size:8px"><span style="color:${P}">B ${x.buy.toFixed(0)}%</span><span style="color:${MUTED}">${x.volX.toFixed(1)}× vol</span><span style="color:${N}">S ${(100-x.buy).toFixed(0)}%</span></span></span>
+        <span style="width:62px;text-align:right;font-size:9px;color:${c}">${esc(v.money(x.net))}</span></button>`; y += 44; }); };
+  const wanted = v.stocks.filter(x=>x.pct>0 && x.buy>50).sort((a,b)=>b.press-a.press).slice(0,8);
+  const sold = v.stocks.filter(x=>x.pct<0 && x.buy<50).sort((a,b)=>a.press-b.press).slice(0,8);
+  h += sec('▲ MOST WANTED · BUYING + PRICE UP', 'net buy value', P); list(wanted, true); y += 10;
+  h += sec('▼ MOST SOLD · SELLING + PRICE DOWN', 'net sell value', N); list(sold, false);
+  h += `<div class="ab" style="left:12px;right:12px;top:${y+6}px;font-size:8px;line-height:12px;color:${MUTED};text-align:center">B / S = share of traded volume hitting the ask / bid · vol = vs 20-day average<br>Order flow is simulated until a live market-depth feed is connected · tap a share to pin its chart</div>`;
+  return { html:h, height:y+44 };
+}
+
+// ---------- screen 1: river ----------
+function river(v){
+  const S = v.S; let h = '';
+  const TOP = 112, BOT = 770, X0 = 118, X1 = 382, ZY = (TOP+BOT)/2;
+  let mx = 0.5; v.stocks.forEach(s => { for (let m=0;m<=v.now;m+=5) mx = Math.max(mx, Math.abs(v.path(s,m))); });
+  mx *= 1.08;
+  const Y = p => ZY - p/mx*(ZY-TOP-6), X = m => X0 + m/v.SS.len*(X1-X0);
+  // grid + axis
+  let g = '';
+  const step = mx > 3 ? 1 : mx > 1.5 ? 0.5 : 0.25;
+  for (let p = -Math.floor(mx/step)*step; p <= mx; p += step) { const y=Y(p); g += `<line x1="${X0}" x2="${X1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#13241E" stroke-width="${p===0?1:0.5}"/><text x="${X1}" y="${(y-2).toFixed(1)}" text-anchor="end" font-size="7" fill="#5F6B7A">${p>0?'+':''}${p.toFixed(2).replace(/\.?0+$/,'')}%</text>`; }
+  for (let hr = 0; hr <= v.SS.len; hr += 60) { const x=X(hr), t=v.SS.open[0]*60+v.SS.open[1]+hr; g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOP}" y2="${BOT}" stroke="#0E1C18" stroke-width="0.5"/><text x="${x.toFixed(1)}" y="${BOT+12}" font-size="7" fill="#5F6B7A" text-anchor="middle">${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</text>`; }
+  // sector levels
+  v.sectors.forEach(sec => { const on = S.selSec===sec.name; g += `<line x1="${X0}" x2="${X(v.now).toFixed(1)}" y1="${Y(sec.pct).toFixed(1)}" y2="${Y(sec.pct).toFixed(1)}" stroke="${BLUE}" stroke-width="${on?1.2:0.6}" opacity="${on?0.9:0.35}"/>`; });
+  // paths
+  let up = '', dn = '', hi = '';
+  v.stocks.forEach(s => { let d = 'M'+X0+' '+ZY.toFixed(1); for (let m=5;m<=v.now;m+=5) d += ' L'+X(m).toFixed(1)+' '+Y(v.path(s,m)).toFixed(1); d += ' L'+X(v.now).toFixed(1)+' '+Y(s.pct).toFixed(1)+' ';
+    if (S.selSec===s.sector) hi += `<path d="${d}" fill="none" stroke="${s.pct>=0?P:N}" stroke-width="1.3"/>`; else if (s.pct>=0) up += d; else dn += d; });
+  const dim = S.selSec ? 0.18 : 0.55;
+  g += `<path d="${up}" fill="none" stroke="${P}" stroke-width="0.6" opacity="${dim}"/><path d="${dn}" fill="none" stroke="${N}" stroke-width="0.6" opacity="${dim}"/>${hi}`;
+  // end dots
+  v.stocks.forEach(s => { g += `<circle cx="${X(v.now).toFixed(1)}" cy="${Y(s.pct).toFixed(1)}" r="1.2" fill="${s.pct>=0?P:N}" opacity="${S.selSec && S.selSec!==s.sector?0.3:0.9}"/>`; });
+  // rail + node
+  g += `<line x1="112" x2="112" y1="${TOP}" y2="${ZY}" stroke="${P}" stroke-width="3" opacity="0.8"/><line x1="112" x2="112" y1="${ZY}" y2="${BOT}" stroke="${N}" stroke-width="3" opacity="0.8"/>`;
+  g += `<circle cx="${X0}" cy="${ZY}" r="7" fill="#E8ECF2" opacity="0.1"/><circle cx="${X0}" cy="${ZY}" r="2.6" fill="#E8ECF2"/>`;
+  h += `<svg class="ab" style="left:0;top:0" width="390" height="800" role="img" aria-label="Intraday move of every share since the open, green above zero, red below">${g}</svg>`;
+  // sector labels placed at their level, de-overlapped
+  const place = (list, lo, hiY, down) => { const ys = list.map(s => Math.min(hiY, Math.max(lo, Y(s.pct)-10)));
+    for (let i=1;i<ys.length;i++) if (ys[i] < ys[i-1]+24) ys[i] = ys[i-1]+24;
+    const over = ys.length ? ys[ys.length-1] - hiY : 0; if (over > 0) for (let i=ys.length-1;i>=0;i--) { ys[i] -= over; if (i>0 && ys[i] < ys[i-1]+24) {} }
+    for (let i=ys.length-2;i>=0;i--) if (ys[i] > ys[i+1]-24) ys[i] = ys[i+1]-24; return ys; };
+  const ups = v.bySec.filter(s=>s.pct>=0), dns = v.bySec.filter(s=>s.pct<0);
+  const yu = place(ups, TOP, ZY-26, false), yd = place(dns, ZY+6, BOT-22, true);
+  const maxAbs = Math.max.apply(null, v.sectors.map(s=>Math.abs(s.pct)));
+  [[ups,yu],[dns,yd]].forEach(([L,ys]) => L.forEach((sec,i) => { const on = S.selSec===sec.name, c = sec.pct>=0?P:N;
+    h += `<button class="btn" data-act="sec" data-v="${esc(sec.name)}" aria-pressed="${on}" aria-label="Highlight ${esc(sec.name)} shares" style="left:8px;top:${ys[i].toFixed(1)}px;width:98px;height:22px;position:absolute;flex-direction:column;justify-content:center;gap:2px;padding:0 4px;border-radius:3px;background:${on?'#0F2A20':'rgba(4,8,10,.85)'};border:1px solid ${on?c:'transparent'}">
+      <span style="display:flex;justify-content:space-between;width:100%;font-size:8px"><b class="nw" style="color:#E8ECF2">${esc(sec.name)}</b><span style="color:${c}">${pt(sec.pct)}</span></span>
+      <span style="display:flex;width:100%;height:2px;background:#13241E"><span style="width:${(Math.abs(sec.pct)/maxAbs*100).toFixed(0)}%;background:${c}"></span></span></button>`; }));
+  h += `<div class="ab" style="left:12px;right:12px;top:796px;font-size:8px;color:${MUTED};text-align:center">${S.selSec?'Showing '+esc(S.selSec)+' · tap again to clear':'Tap a sector to highlight its shares'} · ${esc(v.M.exch)} · simulated</div>`;
+  return { html:h, height:820 };
+}
+
+// ---------- screen 2: flow ----------
+function flow(v){
+  const S = v.S; let h = '', g = '';
+  const TOP = 182, rowsPer = Math.ceil(v.per/2), grpH = 14 + rowsPer*32, gainH = 4*grpH, loseH = 4*grpH;
+  const ZY = TOP + gainH + 12, BOT = ZY + 12 + loseH, X0 = 8, X1 = 150;
+  // asymmetric scale: gains above zero, losses below
+  let mxU = 0.3, mxD = 0.3; v.stocks.forEach(s => { for (let m=0;m<=v.now;m+=10){ const p=v.path(s,m); if (p>0) mxU=Math.max(mxU,p); else mxD=Math.max(mxD,-p); } });
+  const Y = p => p>=0 ? ZY - p/(mxU*1.05)*(ZY-TOP) : ZY + (-p)/(mxD*1.05)*(BOT-ZY), X = m => X0 + m/v.SS.len*(X1-X0);
+  let up='', dn='';
+  v.stocks.forEach(s => { let d='M'+X0+' '+ZY; for (let m=10;m<=v.now;m+=10) d+=' L'+X(m).toFixed(1)+' '+Y(v.path(s,m)).toFixed(1); d+=' L'+X(v.now).toFixed(1)+' '+Y(s.pct).toFixed(1)+' '; if (s.pct>=0) up+=d; else dn+=d; });
+  g += `<path d="${up}" fill="none" stroke="${P}" stroke-width="0.5" opacity="0.45"/><path d="${dn}" fill="none" stroke="${N}" stroke-width="0.5" opacity="0.45"/>`;
+  // density bar
+  const BX = 152, BW = 22;
+  g += `<rect x="${BX}" y="${TOP}" width="${BW}" height="${BOT-TOP}" fill="#060D0C" stroke="#13241E"/>`;
+  v.stocks.slice().sort((a,b)=>b.pct-a.pct).forEach(s => { const y=Y(s.pct), w=Math.max(3, Math.min(BW-2, Math.abs(s.pct)/Math.max(mxU,mxD)*BW*1.6)); g += `<line x1="${BX+1}" x2="${(BX+1+w).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${s.pct>=0?P:N}" stroke-width="0.8" opacity="0.8"/>`; });
+  g += `<line x1="${X0}" x2="${BX+BW}" y1="${ZY}" y2="${ZY}" stroke="#E8ECF2" stroke-width="0.8" opacity="0.5"/><circle cx="${X0+1}" cy="${ZY}" r="2.5" fill="#E8ECF2"/><circle cx="${BX+BW}" cy="${ZY}" r="2.5" fill="#E8ECF2"/>`;
+  // brackets
+  g += `<path d="M${BX-3} ${TOP+4} V${TOP} H${BX+BW+3} V${TOP+4} M${BX-3} ${ZY-6} V${ZY-2} H${BX+BW+3} V${ZY-6}" fill="none" stroke="${P}" stroke-width="1"/>`;
+  g += `<path d="M${BX-3} ${ZY+6} V${ZY+2} H${BX+BW+3} V${ZY+6} M${BX-3} ${BOT-4} V${BOT} H${BX+BW+3} V${BOT-4}" fill="none" stroke="${N}" stroke-width="1"/>`;
+  // tiles
+  const TX = 200, TW = 89; const tiles = [];
+  const lay = (C, list, top, up) => { let veins=''; list.forEach((sec, gi) => { const gy = top + gi*grpH;
+      tiles.push(`<div class="ab nw" style="left:${TX}px;top:${gy}px;width:182px;font-size:8px;line-height:12px;color:${up?P:N}">${up?'▲':'▼'} ${esc(sec.name)} <span style="color:${MUTED}">${pt(sec.pct)} · ${v.FLOW?'net '+esc(v.money(sec.net)):sec.up+'/'+sec.st.length+' up'}</span></div>`);
+      C.filter(c=>c.sec===sec).forEach((c, j) => { const x = TX + (j%2)*(TW+4), y = gy + 14 + Math.floor(j/2)*32, isPin = !!S.pinned[c.s.sym], isAuto = (up?v.gF:v.lF).auto.indexOf(c)>=0;
+        const bd = isPin ? '#7FC8FF' : isAuto ? GOLD : (up?'#1D5A41':'#5A1D27');
+        tiles.push(`<button class="btn" data-act="pin" data-v="${esc(c.s.sym)}" aria-pressed="${isPin}" aria-label="${esc(c.s.sym)} ${pt(c.s.pct)}, score ${c.score}. ${isPin?'Unpin':'Pin'} chart" style="position:absolute;left:${x}px;top:${y}px;width:${TW}px;height:29px;border-radius:4px;flex-direction:column;justify-content:center;align-items:stretch;gap:1px;padding:0 5px;border:1px solid ${bd};background:linear-gradient(${tint(c.s.pct,4.5,0.08)},${tint(c.s.pct,4.5,0.08)}),#04080A">
+          <span style="display:flex;justify-content:space-between;font-size:9px"><b class="nw" style="color:#E8ECF2">${isPin?'◆ ':isAuto?'★ ':''}${esc(c.s.sym)}</b><span style="color:${c.score>=70?GOLD:MUTED};font-size:8px">${c.score}</span></span>
+          <span style="display:flex;justify-content:space-between;font-size:8px"><span style="color:${c.s.pct>=0?P:N}">${pt(c.s.pct)}</span>${v.FLOW?`<span style="color:${c.s.buy>=50?P:N}">B${c.s.buy.toFixed(0)}%</span>`:`<span style="color:${MUTED}">${esc(v.fmt(c.s.ltp))}</span>`}</span></button>`);
+        veins += curve(BX+BW+3, up ? TOP + (ZY-TOP)*(0.15+0.7*(j+gi*v.per)/(4*v.per)) : ZY + (BOT-ZY)*(0.15+0.7*(j+gi*v.per)/(4*v.per)), TX-3, y+14.5); });
+    }); return veins; };
+  const vg = lay(v.gC, v.gain, TOP, true), vl = lay(v.lC, v.lose, ZY+12, false);
+  g += `<path d="${vg}" fill="none" stroke="${P}" stroke-width="0.6" opacity="0.6"/><path d="${vl}" fill="none" stroke="${N}" stroke-width="0.6" opacity="0.6"/>`;
+  h += `<div class="ab" style="left:12px;top:168px;font-size:9px;line-height:12px"><span style="color:${P}">▲ BULLISH ${v.upCount}</span> · <span style="color:${N}">▼ BEARISH ${v.downCount}</span></div>`;
+  h += `<div class="ab" style="left:${TX}px;top:168px;font-size:8px;line-height:12px;color:${MUTED}">Tap a share to pin its chart ◆</div>`;
+  h += `<svg class="ab" style="left:0;top:0" width="390" height="${BOT+10}" aria-hidden="true">${g}</svg>` + tiles.join('');
+  h += `<div class="ab" style="left:12px;right:12px;top:${BOT+14}px;font-size:8px;color:${MUTED};text-align:center">${v.FLOW?'Ranked by order flow: net buying vs selling · B = buyers’ share of volume':'Ranked by price move'} · ★ auto · ◆ pinned</div>`;
+  return { html:h, height:BOT+36 };
+}
+
+// ---------- screen 3: setups ----------
+function setups(v){
+  let h = '', y = 176; const cards = v.gF.list.concat(v.lF.list);
+  if (!cards.length) h += `<div class="ab" style="left:12px;top:${y}px;font-size:11px;color:${MUTED}">No setups yet.</div>`;
+  cards.forEach(c => {
+    const s = c.s, up = c.up, col = up?P:N, ltp = s.ltp, r = 0.8 + Math.min(0.7, s.amp*0.9);
+    const zLo = ltp*(1-0.0012), zHi = ltp*(1+0.0012);
+    const sl = up ? ltp*(1-r/100) : ltp*(1+r/100), s1 = up ? ltp*(1-r*0.55/100) : ltp*(1+r*0.55/100);
+    const t1 = up ? ltp*(1+r/100) : ltp*(1-r/100), t2 = up ? ltp*(1+2*r/100) : ltp*(1-2*r/100);
+    const rr = (Math.abs(t2-ltp)/Math.abs(ltp-sl)).toFixed(1);
+    // candles from the intraday path, 10-minute bars
+    const cl = []; for (let m=10;m<=v.now;m+=10) cl.push(v.path(s,m)); cl.push(s.pct);
+    const toP = p => s.pc*(1+p/100);
+    const bars = cl.map((p,i) => { const o = i ? cl[i-1] : 0, w = s.amp*0.25*(0.4+Math.abs(Math.sin(s.h+i))); return { o:toP(o), c:toP(p), hi:toP(Math.max(o,p)+w), lo:toP(Math.min(o,p)-w) }; });
+    const all = [sl,t2,s1,t1].concat(bars.map(b=>b.hi), bars.map(b=>b.lo)); const hiV = Math.max.apply(null,all), loV = Math.min.apply(null,all);
+    const CW = 196, CH = 104, CX = 170;
+    const Yc = p => 6 + (hiV-p)/(hiV-loV||1)*(CH-12);
+    const bw = Math.max(1.5, (CW-40)/bars.length*0.6);
+    let g = `<rect x="0" y="${Yc(zHi).toFixed(1)}" width="${CW}" height="${Math.max(2,Yc(zLo)-Yc(zHi)).toFixed(1)}" fill="${GOLD}" opacity="0.18"/>`;
+    bars.forEach((b,i) => { const x = 4 + i*(CW-40)/bars.length, cc = b.c>=b.o?P:N; g += `<line x1="${(x+bw/2).toFixed(1)}" x2="${(x+bw/2).toFixed(1)}" y1="${Yc(b.hi).toFixed(1)}" y2="${Yc(b.lo).toFixed(1)}" stroke="${cc}" stroke-width="0.6"/><rect x="${x.toFixed(1)}" y="${Math.min(Yc(b.o),Yc(b.c)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.8,Math.abs(Yc(b.o)-Yc(b.c))).toFixed(1)}" fill="${cc}"/>`; });
+    const lvl = (p, c2, lab, dash) => `<line x1="0" x2="${CW-36}" y1="${Yc(p).toFixed(1)}" y2="${Yc(p).toFixed(1)}" stroke="${c2}" stroke-width="0.8" ${dash?'stroke-dasharray="3 2"':''}/><text x="${CW}" y="${(Yc(p)+2.5).toFixed(1)}" text-anchor="end" font-size="7" fill="${c2}">${lab} ${esc(v.fmt(p).replace(v.M.cur,''))}</text>`;
+    g += lvl(t2, P, up?'R2':'S2', true) + lvl(t1, P, up?'R1':'S1', true) + lvl(sl, N, 'SL', true) + lvl(s1, GOLD, up?'S1':'R1', false);
+    g += `<circle cx="${(4+(bars.length-1)*(CW-40)/bars.length+bw/2).toFixed(1)}" cy="${Yc(ltp).toFixed(1)}" r="2.4" fill="#E8ECF2"/>`;
+    const pin = !!v.S.pinned[s.sym];
+    const prog = Math.max(0, Math.min(100, (ltp - sl)/(t2 - sl)*100));
+    h += `<section class="ab" aria-label="${esc(s.sym)} ${up?'bullish':'bearish'} setup" style="left:8px;top:${y}px;width:374px;height:172px;box-sizing:border-box;border-radius:10px;border:1px solid ${pin?'#7FC8FF':up?'#1D5A41':'#5A1D27'};background:linear-gradient(135deg,${up?'rgba(43,224,143,.16)':'rgba(255,92,108,.16)'},rgba(8,17,15,.9) 70%);overflow:hidden">
+      <div style="position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:center">
+        <span style="width:24px;height:24px;border-radius:5px;background:#060D0C;border:1px solid ${col};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">${esc(initials(s.sym))}</span>
+        <span><span style="display:block;font-size:14px;font-weight:700">${pin?'◆ ':''}${esc(s.sym)}</span><span style="display:block;font-size:8px;color:${MUTED}">${esc(s.sector)}</span></span></div>
+      <div style="position:absolute;left:10px;top:44px;display:flex;align-items:center;gap:6px">
+        <span style="padding:3px 8px;border-radius:4px;background:${col};color:#04080A;font-size:10px;font-weight:700">${up?'BULLISH':'BEARISH'}</span>
+        <span style="width:24px;height:24px;border-radius:12px;border:1.5px solid ${c.score>=70?GOLD:MUTED};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${c.score}</span></div>
+      <div style="position:absolute;left:10px;top:74px;font-size:28px;font-weight:700;color:${col};letter-spacing:-.02em">${pt(s.pct)}</div>
+      <div style="position:absolute;left:10px;top:110px;font-size:9px;color:#C5CDD8">${esc(v.fmt(ltp))} <span style="color:${col}">${s.pct>=0?'+':'−'}${esc(v.fmt(Math.abs(ltp-s.pc)).replace(v.M.cur,''))}</span><br><span style="color:${s.buy>=50?P:N}">BUY ${s.buy.toFixed(0)}%</span> · VOL ${s.volX.toFixed(1)}×</div>
+      <svg style="position:absolute;left:${CX}px;top:10px" width="${CW}" height="${CH}" role="img" aria-label="${esc(s.sym)} chart: ${up?'buy':'sell'} zone ${esc(v.fmt(zLo))} to ${esc(v.fmt(zHi))}, stop-loss ${esc(v.fmt(sl))}, targets ${esc(v.fmt(t1))} and ${esc(v.fmt(t2))}">${g}</svg>
+      <div style="position:absolute;left:10px;right:10px;top:128px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:7px;line-height:10px">
+        <div><div style="color:${N}">STOP-LOSS</div><div>${esc(v.fmt(sl))}</div></div>
+        <div><div style="color:${GOLD}">${up?'SUPPORT':'RESIST.'}</div><div>${esc(v.fmt(s1))}</div></div>
+        <div><div style="color:#E8ECF2">${up?'BUY':'SELL'} ZONE</div><div class="nw">${esc(v.fmt(zLo).replace(v.M.cur,''))}–${esc(v.fmt(zHi).replace(v.M.cur,''))}</div></div>
+        <div><div style="color:${P}">TARGET 1</div><div>${esc(v.fmt(t1))}</div></div>
+        <div><div style="color:${P}">TARGET 2</div><div>${esc(v.fmt(t2))}</div></div>
+        <div><div style="color:${MUTED}">RISK · R:R</div><div>${r.toFixed(2)}% · 1:${rr}</div></div></div>
+      <div style="position:absolute;left:10px;right:10px;bottom:10px;height:3px;background:#13241E;border-radius:2px"><div style="width:${prog.toFixed(0)}%;height:3px;border-radius:2px;background:linear-gradient(90deg,${N},${GOLD},${P})"></div></div>
+    </section>`;
+    y += 180;
+  });
+  h += `<div class="ab" style="left:12px;right:12px;top:${y+2}px;font-size:8px;color:${MUTED};text-align:center">Levels are placeholders from a fixed rule · paper trading only · simulated prices</div>`;
+  return { html:h, height:y+24 };
+}
+
+function render(){
+  const v = model(), S = v.S;
+  const body = S.tab === 'money' ? moneyFlow(v) : S.tab === 'portfolio' ? portfolio(v) : S.tab === 'orders' ? orders(v) : S.tab === 'river' ? river(v) : S.tab === 'flow' ? flow(v) : setups(v);
+  appEl.innerHTML = header(v) + body.html;
+  if (body.height == null) { const r = document.getElementById('pfRoot'); body.height = 104 + (r ? r.offsetHeight : 0) + 20; }
+  appEl.style.height = body.height + 'px';
+  barEl.innerHTML = [['money','MONEY'],['orders','ORDERS'],['river','RIVER'],['flow','FLOW'],['setups','SETUPS'],['portfolio','PORTFOLIO']].map(([k,l]) => `<button class="tab" data-act="tab" data-v="${k}" aria-pressed="${S.tab===k}" style="color:${S.tab===k?P:MUTED};border-top:2px solid ${S.tab===k?P:'transparent'}">${l}</button>`).join('');
+  fit(body.height);
+}
+let lastH = 844;
+function fit(H){ if (H) lastH = H; const s = Math.min(window.innerWidth/390, 1.8); appEl.style.transform = 'scale('+s+')'; wrapEl.style.width = (390*s)+'px'; wrapEl.style.height = (lastH*s)+'px'; }
+function onAct(e){ const b = e.target.closest('[data-act]'); if (!b) return; const S = comp.state, a = b.dataset.act, val = b.dataset.v;
+  if (a==='mkt') comp.setState({ mkt:val, drift:{}, n:0, pinned:{}, selSec:null, mfSecs:{}, mfStks:{} });
+  else if (a==='per') comp.setState({ per:+val });
+  else if (a==='rank') comp.setState({ rank:val });
+  else if (a==='mfN') comp.setState({ mfN:+val });
+  else if (a==='mfK') comp.setState({ mfK:+val });
+  else if (a==='mfSec') { const o = Object.assign({}, S.mfSecs); if (o[val]) delete o[val]; else o[val]=1; comp.setState({ mfSecs:o }); }
+  else if (a==='mfStk') { const o = Object.assign({}, S.mfStks); if (o[val]) delete o[val]; else o[val]=1; comp.setState({ mfStks:o }); }
+  else if (a==='mfClear') comp.setState({ mfSecs:{}, mfStks:{} });
+  else if (a==='pfMkt') comp.setState({ pfMkt:val });
+  else if (a==='pfView') comp.setState({ pfView:val });
+  else if (a==='pfAdd') pfOpen(null);
+  else if (a==='pfEdit') pfOpen(val);
+  else if (a==='pfDemo') pfDemo();
+  else if (a==='charts') comp.setState({ charts:+val });
+  else if (a==='sec') comp.setState({ selSec: S.selSec===val ? null : val });
+  else if (a==='logout') { signOut(); }
+  else if (a==='settings') { openSettings(); }
+  else if (a==='tab') { comp.setState({ tab:val }); document.getElementById('stage').scrollTop = 0; }
+  else if (a==='pin') { const p = Object.assign({}, S.pinned); if (p[val]) delete p[val]; else p[val]=1; comp.setState({ pinned:p }); } }
+appEl.addEventListener('click', onAct); barEl.addEventListener('click', onAct);
+window.addEventListener('resize', () => fit());
+// ---- portfolio form ----
+let pfEditing = null, pfType = 'stock';
+const $ = id => document.getElementById(id);
+const pfFields = ['pfName','pfQty','pfAvg','pfCur','pfHi','pfLo','pfPe','pfSpe','pfRoe','pfDe','pfEps'];
+function pfSetType(t){ pfType = t; document.querySelectorAll('#pfModal .seg2 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t));
+  document.querySelectorAll('#pfModal .stockOnly').forEach(el => el.style.display = t==='mf'?'none':'');
+  $('pfQtyLbl').textContent = t==='mf' ? 'UNITS' : 'QUANTITY'; $('pfCurLbl').textContent = t==='mf' ? 'CURRENT NAV' : 'CURRENT PRICE'; }
+function pfOpen(id){
+  const all = PF.load(), hd = id ? all.find(x=>x.id===id) : null; pfEditing = hd ? hd.id : null;
+  $('pfTitle').textContent = hd ? 'Edit holding' : 'Add holding'; $('pfMktLbl').textContent = (hd ? hd.mkt : comp.state.pfMkt) === 'INDIA' ? 'INDIA · ₹' : 'UAE · AED';
+  const map = { pfName:'name', pfQty:'qty', pfAvg:'avg', pfCur:'cur', pfHi:'hi', pfLo:'lo', pfPe:'pe', pfSpe:'spe', pfRoe:'roe', pfDe:'de', pfEps:'eps' };
+  pfFields.forEach(f => $(f).value = hd && hd[map[f]]!=null ? hd[map[f]] : '');
+  pfSetType(hd ? hd.type : 'stock'); $('pfDel').style.display = hd ? '' : 'none'; $('pfErr').textContent = '';
+  $('pfModal').classList.add('open'); setTimeout(()=>$('pfName').focus(), 50); }
+function pfClose(){ $('pfModal').classList.remove('open'); }
+function pfDemo(){ const mk = comp.state.pfMkt, all = PF.load(), id = () => Math.random().toString(36).slice(2,9);
+  const ex = mk==='INDIA' ? [
+    { type:'stock', name:'AXISBANK', qty:50, avg:1040, cur:1222, hi:1260, lo:980, pe:14, spe:16, roe:17, de:0.4, eps:18 },
+    { type:'stock', name:'TATASTEEL', qty:200, avg:168, cur:152.3, hi:184, lo:128, pe:22, spe:14, roe:7, de:1.1, eps:-4 },
+    { type:'stock', name:'INFY', qty:30, avg:1650, cur:1912, hi:2010, lo:1380 },
+    { type:'mf', name:'Example Flexi Cap Fund', qty:820, avg:62.4, cur:81.3, hi:84.0, lo:66.2 } ] : [
+    { type:'stock', name:'EMAAR', qty:2000, avg:9.8, cur:14.2, hi:14.9, lo:9.6, pe:9, spe:11, roe:16, de:0.3, eps:20 },
+    { type:'stock', name:'FAB', qty:1500, avg:15.8, cur:14.62, hi:16.4, lo:12.9 },
+    { type:'stock', name:'SALIK', qty:3000, avg:4.1, cur:5.62, hi:5.8, lo:3.9 },
+    { type:'mf', name:'Example GCC Equity Fund', qty:400, avg:11.2, cur:10.4, hi:12.1, lo:9.9 } ];
+  PF.save(all.concat(ex.map(e => Object.assign({ id:id(), mkt:mk }, e)))); render(); }
+(function initPf(){
+  document.querySelectorAll('#pfModal .seg2 button').forEach(b => b.addEventListener('click', () => pfSetType(b.dataset.t)));
+  $('pfCancel').addEventListener('click', pfClose);
+  $('pfModal').addEventListener('click', e => { if (e.target.id==='pfModal') pfClose(); });
+  $('pfDel').addEventListener('click', () => { if (!pfEditing) return; PF.save(PF.load().filter(x=>x.id!==pfEditing)); pfClose(); render(); });
+  $('pfForm').addEventListener('submit', e => { e.preventDefault();
+    const name = $('pfName').value.trim(), qty = num($('pfQty').value), avg = num($('pfAvg').value), cur = num($('pfCur').value);
+    if (!name) return $('pfErr').textContent = 'Enter a name or symbol.';
+    if (!(qty>0)) return $('pfErr').textContent = 'Enter the quantity.';
+    if (!(avg>0)) return $('pfErr').textContent = 'Enter your average buy price.';
+    if (!(cur>0)) return $('pfErr').textContent = 'Enter the current price.';
+    const hi = num($('pfHi').value), lo = num($('pfLo').value);
+    if (hi!=null && lo!=null && hi <= lo) return $('pfErr').textContent = '52-week high must be above the low.';
+    const all = PF.load(), prev = pfEditing ? all.find(x=>x.id===pfEditing) : null;
+    const rec = { id: prev ? prev.id : Math.random().toString(36).slice(2,9), mkt: prev ? prev.mkt : comp.state.pfMkt, type: pfType, name: name.slice(0,40), qty, avg, cur, hi, lo,
+      pe: pfType==='mf'?null:num($('pfPe').value), spe: pfType==='mf'?null:num($('pfSpe').value), roe: pfType==='mf'?null:num($('pfRoe').value), de: pfType==='mf'?null:num($('pfDe').value), eps: pfType==='mf'?null:num($('pfEps').value) };
+    PF.save(prev ? all.map(x => x.id===rec.id ? rec : x) : all.concat([rec])); pfClose(); render(); });
+})();
+
+(function lgVeins(){
+  const svg = document.getElementById('lgVeins'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', node = [6, 80];
+  const add = (tag, at, parent) => { const el = document.createElementNS(NS, tag); for (const k in at) el.setAttribute(k, at[k]); (parent||svg).appendChild(el); return el; };
+  const defs = add('defs', {}); const gf = add('filter', { id:'lgGlow', x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs); add('feGaussianBlur', { stdDeviation:'1.6' }, gf);
+  let seed = 7; const r = () => { seed = (seed*9301 + 49297) % 233280; return seed/233280; };
+  const strands = [];
+  for (let i = 0; i < 34; i++) {
+    const up = i % 2 === 0, k = Math.floor(i/2)/16;
+    const ey = up ? 6 + k*68 + r()*6 : 154 - k*68 - r()*6;
+    const c1x = 60 + r()*50, c1y = node[1] + (up?-1:1)*(4 + r()*14), c2x = 170 + r()*70, c2y = ey + (r()-0.5)*26;
+    strands.push({ up, d: `M${node[0]} ${node[1]} C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} 340 ${ey.toFixed(1)}`, w: 0.5 + r()*0.9, o: 0.25 + r()*0.5 });
+  }
+  const glow = add('g', { filter:'url(#lgGlow)', opacity:'0.55' }), lines = add('g', {});
+  strands.forEach(st => { const col = st.up ? '#2BE08F' : '#FF5C6C';
+    add('path', { d: st.d, fill:'none', stroke: col, 'stroke-width': (st.w*2.2).toFixed(2), opacity: (st.o*0.5).toFixed(2) }, glow);
+    add('path', { d: st.d, fill:'none', stroke: col, 'stroke-width': st.w.toFixed(2), opacity: st.o.toFixed(2) }, lines); });
+  // bubbles flowing out along the veins
+  strands.forEach((st, i) => { const col = st.up ? '#2BE08F' : '#FF5C6C';
+    for (let b = 0; b < 2; b++) { const dur = 2.6 + r()*3, rad = 0.9 + r()*1.6;
+      const c = add('circle', { r: rad.toFixed(2), fill: col, opacity:'0.95', filter: rad > 1.8 ? 'url(#lgGlow)' : '' });
+      add('animateMotion', { dur: dur.toFixed(2)+'s', repeatCount:'indefinite', begin: (-(r()*dur)).toFixed(2)+'s', path: st.d, calcMode:'linear' }, c);
+      add('animate', { attributeName:'opacity', values:'0;1;1;0', keyTimes:'0;0.08;0.85;1', dur: dur.toFixed(2)+'s', repeatCount:'indefinite', begin: (-(r()*dur)).toFixed(2)+'s' }, c); } });
+  // pulsing source node
+  const n = add('circle', { cx: node[0], cy: node[1], r: 3.4, fill:'#E8ECF2' });
+  const halo = add('circle', { cx: node[0], cy: node[1], r: 4, fill:'none', stroke:'#E8ECF2', 'stroke-width':'1', opacity:'0.6' });
+  add('animate', { attributeName:'r', values:'4;12;4', dur:'2.4s', repeatCount:'indefinite' }, halo);
+  add('animate', { attributeName:'opacity', values:'0.6;0;0.6', dur:'2.4s', repeatCount:'indefinite' }, halo);
+})();
+// ---- settings, alerts and data ----
+const APP_VERSION = '1.0.4';
+const SESSIONS = { INDIA:{ name:'NSE / BSE · India', short:'India', tz:'Asia/Kolkata', open:[9,15], close:[15,30], zone:'IST' },
+                   UAE:{ name:'DFM / ADX · UAE', short:'UAE', tz:'Asia/Dubai', open:[10,0], close:[15,0], zone:'GST' },
+                   US:{ name:'NYSE / Nasdaq · US', short:'US', tz:'America/New_York', open:[9,30], close:[16,0], zone:'ET' } };
+const SET_DEF = { notif:false, pre:15, close:false, pf:true, mkts:{ INDIA:true, UAE:true, US:false } };
+const ST = { load(){ try { return Object.assign({}, SET_DEF, JSON.parse(localStorage.getItem('me_settings')||'{}')); } catch(e){ return this._m || Object.assign({}, SET_DEF); } },
+             save(o){ this._m = o; try { localStorage.setItem('me_settings', JSON.stringify(o)); } catch(e){} } };
+function mktClock(k){ const S = SESSIONS[k]; const parts = new Intl.DateTimeFormat('en-GB', { timeZone:S.tz, hour:'2-digit', minute:'2-digit', weekday:'short', hour12:false }).formatToParts(new Date());
+  const get = t => (parts.find(p=>p.type===t)||{}).value; const h = +get('hour') % 24, m = +get('minute'), dow = get('weekday');
+  const now = h*60+m, op = S.open[0]*60+S.open[1], cl = S.close[0]*60+S.close[1], wk = !['Sat','Sun'].includes(dow);
+  return { now, op, cl, wk, dow, isOpen: wk && now>=op && now<cl, hhmm: String(h).padStart(2,'0')+':'+String(m).padStart(2,'0') }; }
+const dur = m => m>=60 ? Math.floor(m/60)+'h '+(m%60)+'m' : m+'m';
+function mktStatus(k){ const c = mktClock(k), S = SESSIONS[k];
+  if (c.isOpen) return { open:true, text:'Open · closes in '+dur(c.cl-c.now) };
+  if (c.wk && c.now < c.op) return { open:false, text:'Closed · opens in '+dur(c.op-c.now) };
+  return { open:false, text:'Closed · opens '+String(S.open[0]).padStart(2,'0')+':'+String(S.open[1]).padStart(2,'0')+' '+S.zone+(c.dow==='Fri'||c.dow==='Sat'?' Monday':' next weekday') }; }
+let toastTimer = null;
+function notify(title, body){
+  const st = ST.load();
+  if (st.notif && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, icon: document.querySelector('link[rel=icon]').href }); } catch(e){} }
+  document.getElementById('toastT').textContent = title; document.getElementById('toastB').textContent = body;
+  const t = document.getElementById('toast'); t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 6000);
+}
+function firedKey(k){ const d = new Date().toISOString().slice(0,10); return 'me_fired_'+d+'_'+k; }
+function onceToday(k){ try { if (localStorage.getItem(firedKey(k))) return false; localStorage.setItem(firedKey(k),'1'); return true; } catch(e){ window._fired = window._fired||{}; if (window._fired[k]) return false; window._fired[k]=1; return true; } }
+function checkAlerts(){
+  const st = ST.load(); if (!st.notif) return;
+  Object.keys(SESSIONS).forEach(k => { if (!st.mkts[k]) return; const c = mktClock(k), S = SESSIONS[k]; if (!c.wk) return;
+    const within = t => c.now >= t && c.now < t + 2;
+    if (st.pre > 0 && within(c.op - st.pre) && onceToday(k+'_pre')) notify(S.short+' market opens in '+st.pre+' min', S.name+' opens at '+String(S.open[0]).padStart(2,'0')+':'+String(S.open[1]).padStart(2,'0')+' '+S.zone+'.');
+    if (within(c.op) && onceToday(k+'_open')) notify(S.short+' market is open', S.name+' · trading has started.');
+    if (st.close && within(c.cl) && onceToday(k+'_close')) notify(S.short+' market has closed', S.name+' · session ended.');
+  });
+  if (st.pf) PF.load().forEach(hd => { const r = review(hd);
+    if (hd.cur >= r.R*0.995 && onceToday('pf_hi_'+hd.id)) notify(hd.name+' reached book-profit level', 'Now '+money2(hd.mkt,hd.cur)+' · level '+money2(hd.mkt,r.R)+'. Review your position.');
+    if (hd.cur <= r.stop && onceToday('pf_lo_'+hd.id)) notify(hd.name+' is below its review level', 'Now '+money2(hd.mkt,hd.cur)+' · review level '+money2(hd.mkt,r.stop)+'.'); });
+}
+function fillSettings(){
+  const st = ST.load(), $s = id => document.getElementById(id);
+  $s('stNotif').checked = st.notif; $s('stPre').value = String(st.pre); $s('stClose').checked = st.close; $s('stPf').checked = st.pf;
+  const perm = !('Notification' in window) ? 'unsupported' : Notification.permission;
+  $s('stPermNote').textContent = perm==='unsupported' ? 'This browser has no system notifications; alerts show inside the app while it is open.'
+    : perm==='denied' ? 'Blocked in your browser settings; alerts will show inside the app only.'
+    : 'Alerts appear on this device while the app is open.';
+  $s('stMkts').innerHTML = Object.keys(SESSIONS).map(k => { const S = SESSIONS[k], m = mktStatus(k);
+    return `<div class="row"><div><div class="t">${S.name}</div><div class="d"><span style="color:${m.open?'#2BE08F':'#9AA4B2'}">● ${m.text}</span> · ${String(S.open[0]).padStart(2,'0')}:${String(S.open[1]).padStart(2,'0')}–${String(S.close[0]).padStart(2,'0')}:${String(S.close[1]).padStart(2,'0')} ${S.zone}</div></div><label class="sw"><input type="checkbox" data-mkt="${k}" ${st.mkts[k]?'checked':''} aria-label="Alerts for ${S.short}"><span></span></label></div>`; }).join('');
+  const H = PF.load(), ind = H.filter(h=>h.mkt==='INDIA').length, uae = H.filter(h=>h.mkt==='UAE').length;
+  $s('stPfCount').textContent = H.length ? `${H.length} holdings saved on this device · India ${ind} · UAE ${uae}` : 'No holdings saved';
+  $s('stUser').textContent = session ? 'Signed in as '+session.name : 'Signed in';
+}
+function openSettings(){ fillSettings(); document.getElementById('stSeedRow').style.display = PF_SEED.length ? '' : 'none'; document.getElementById('stConfirm').style.display='none'; document.getElementById('settings').classList.add('open'); document.getElementById('settings').scrollTop = 0; }
+function closeSettings(){ document.getElementById('settings').classList.remove('open'); render(); }
+(function initSettings(){
+  const $s = id => document.getElementById(id), upd = f => { const st = ST.load(); f(st); ST.save(st); };
+  $s('stBack').addEventListener('click', closeSettings);
+  $s('stNotif').addEventListener('change', async e => { const on = e.target.checked;
+    if (on && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch(err){} }
+    upd(st => st.notif = on); fillSettings(); if (on) notify('Alerts are on', 'You will be alerted for the markets you choose.'); });
+  $s('stPre').addEventListener('change', e => upd(st => st.pre = +e.target.value));
+  $s('stClose').addEventListener('change', e => upd(st => st.close = e.target.checked));
+  $s('stPf').addEventListener('change', e => upd(st => st.pf = e.target.checked));
+  $s('stMkts').addEventListener('change', e => { const k = e.target.dataset.mkt; if (k) upd(st => { st.mkts = Object.assign({}, st.mkts, { [k]: e.target.checked }); }); });
+  $s('stTest').addEventListener('click', () => { const m = mktStatus('INDIA'); notify('Market Edge test alert', 'Alerts are working. India market: '+m.text+'.'); });
+  $s('stExport').addEventListener('click', () => { const data = JSON.stringify({ app:'Market Edge', version:APP_VERSION, exported:new Date().toISOString(), holdings:PF.load() }, null, 2);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type:'application/json' })); a.download = 'market-edge-portfolio-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    notify('Backup saved', PF.load().length+' holdings exported to a file.'); });
+  $s('stImport').addEventListener('click', () => $s('stFile').click());
+  $s('stFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+    rd.onload = () => { try { const j = JSON.parse(rd.result), list = Array.isArray(j) ? j : j.holdings;
+        if (!Array.isArray(list)) throw new Error('no holdings');
+        const ok = list.filter(h => h && typeof h.name==='string' && h.qty>0 && h.avg>0 && h.cur>0 && (h.mkt==='INDIA'||h.mkt==='UAE')).map(h => Object.assign({ id: h.id || Math.random().toString(36).slice(2,9), type: h.type==='mf'?'mf':'stock' }, h));
+        PF.save(ok); fillSettings(); notify('Backup restored', ok.length+' holdings loaded'+(ok.length<list.length?' ('+(list.length-ok.length)+' skipped as invalid)':'')+'.'); }
+      catch(err){ notify('Could not read that file', 'Choose a Market Edge backup (.json) exported from Settings.'); } e.target.value=''; };
+    rd.readAsText(f); });
+  $s('stSeed').addEventListener('click', () => { const others = PF.load().filter(h => h.src!=='zerodha'); PF.save(others.concat(PF_SEED)); fillSettings(); notify('Zerodha holdings reloaded', PF_SEED.length+' holdings from your 4 Dec screenshots.'); });
+  $s('stWipe').addEventListener('click', () => { $s('stConfirmN').textContent = PF.load().length; $s('stConfirm').style.display='block'; $s('stConfirm').scrollIntoView({ behavior:'smooth', block:'center' }); });
+  $s('stNo').addEventListener('click', () => $s('stConfirm').style.display='none');
+  $s('stYes').addEventListener('click', () => { PF.save([]); try { localStorage.removeItem('me_settings'); Object.keys(localStorage).filter(k=>k.startsWith('me_fired_')).forEach(k=>localStorage.removeItem(k)); } catch(e){}
+    ST._m = null; $s('stConfirm').style.display='none'; fillSettings(); notify('Your data was removed', 'Holdings and settings are cleared from this device.'); });
+  $s('stOut').addEventListener('click', () => { closeSettings(); signOut(); });
+  setInterval(() => { checkAlerts(); if (document.getElementById('settings').classList.contains('open')) { const a = document.activeElement; if (!a || !document.getElementById('stMkts').contains(a)) fillSettings(); } }, 30000);
+  setTimeout(checkAlerts, 3000);
+})();
+// ---- login (front-end only: connect a real auth service before release) ----
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+let session = null;
+function unlock(name, keep){ session = { name }; if (keep) store.set('me_session', name); document.body.classList.remove('locked'); document.getElementById('login').style.display='none'; render(); }
+function signOut(){ session = null; store.del('me_session'); document.body.classList.add('locked'); const L=document.getElementById('login'); L.style.display='flex'; document.getElementById('lgPass').value=''; document.getElementById('lgErr').textContent=''; }
+(function initLogin(){
+  document.getElementById('lgHero').src = BM_LOGO;
+  const f = document.getElementById('lgForm'), u = document.getElementById('lgUser'), p = document.getElementById('lgPass'), err = document.getElementById('lgErr');
+  document.getElementById('lgShow').addEventListener('click', e => { const on = p.type==='password'; p.type = on?'text':'password'; e.target.textContent = on?'Hide':'Show'; e.target.setAttribute('aria-pressed', on); });
+  document.getElementById('lgForgot').addEventListener('click', () => { err.style.color='#9AA4B2'; err.textContent='Password reset will be available once accounts are connected.'; });
+  document.getElementById('lgGuest').addEventListener('click', () => unlock('Guest', false));
+  f.addEventListener('submit', e => { e.preventDefault(); err.style.color='#FF5C6C';
+    const id = u.value.trim(), okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id), okPhone = /^\+?[0-9\s-]{8,15}$/.test(id);
+    if (!okEmail && !okPhone) { err.textContent='Enter a valid email or mobile number.'; u.focus(); return; }
+    if (p.value.length < 6) { err.textContent='Password must be at least 6 characters.'; p.focus(); return; }
+    unlock(id, document.getElementById('lgKeep').checked); });
+  const saved = store.get('me_session'); if (saved) unlock(saved, true);
+})();
+render(); comp.componentDidMount();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
