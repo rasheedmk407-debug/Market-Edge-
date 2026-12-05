@@ -175,7 +175,7 @@ svg.ab{pointer-events:none}
 <h2>ABOUT</h2>
 <div class="card">
 <div class="row"><div class="t">App</div><div style="font-size:12px">Market Edge</div></div>
-<div class="row"><div class="t">Version</div><div style="font-size:12px">1.0.0 · build 2026.12.05</div></div>
+<div class="row"><div class="t">Version</div><div style="font-size:12px">1.0.4 · build 2026.12.05</div></div>
 <div class="row"><div class="t">Designed &amp; developed by</div><div style="font-size:12px;text-align:right">BM<br><span style="font-size:10px;color:#9AA4B2">Basheer Mankadakuzhi</span></div></div>
 <div class="row"><div class="t">Market data</div><div style="font-size:11px;color:#F2C46D">Simulated · no live feed</div></div>
 </div>
@@ -509,13 +509,13 @@ function moneyFlow(v){
     vals.map(x => `<button class="btn" data-act="${act}" data-v="${x}" aria-pressed="${x===cur}" style="min-width:26px;height:30px;border-radius:5px;justify-content:center;font-size:11px;font-weight:700;border:1px solid ${x===cur?P:'#173028'};background:${x===cur?P:'#060D0C'};color:${x===cur?'#04080A':'#C5CDD8'}">${x}</button>`).join('') + `</div>`;
   h += `<div class="ab" style="left:12px;right:12px;top:150px;display:flex;justify-content:space-between;align-items:center">${seg('mfN',[3,4,5,6],NS,'SECTORS')}${seg('mfK',[1,2,3,4,5,6],KS,'SHARES')}</div>`;
   const nSel = Object.keys(selS).length + Object.keys(selK).length;
-  h += `<div class="ab" style="left:12px;right:12px;top:188px;display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:12px;color:${MUTED}"><span>Tap sectors and shares to follow them · select as many as you like</span>${nSel?`<button class="btn" data-act="mfClear" style="height:24px;padding:0 8px;border-radius:4px;border:1px solid #7FC8FF;color:#7FC8FF;font-size:9px">CLEAR ${nSel}</button>`:''}</div>`;
+  h += `<div class="ab" style="left:12px;right:12px;top:188px;display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:12px;color:${MUTED}"><span style="flex:1;min-width:0">%%MFSUM%%</span>${nSel?`<button class="btn" data-act="mfClear" style="height:24px;padding:0 8px;border-radius:4px;border:1px solid #7FC8FF;color:#7FC8FF;font-size:9px">CLEAR ${nSel}</button>`:''}</div>`;
   h += `<div class="ab" style="left:4px;right:4px;top:212px;display:grid;grid-template-columns:70px 1fr 1fr 70px;font-size:8px;font-weight:700;letter-spacing:.04em;line-height:11px">
     <span style="color:${N}">SHARES<br>SOLD</span><span style="color:${N};text-align:center">SECTORS<br>MONEY OUT</span><span style="color:${P};text-align:center">SECTORS<br>MONEY IN</span><span style="color:${P};text-align:right">SHARES<br>BOUGHT</span></div>`;
   // ---- geometry ----
   const TOP = 242, TH = 24, TG = 4, GG = 12, XS1 = 72, XB1 = 98, XB1R = 150, XB2 = 240, XB2R = 292, XS2 = 318;
   const pickShares = (sec, up) => sec.st.filter(x => up ? x.net>0 : x.net<0).sort((a,b)=> up ? b.net-a.net : a.net-b.net).slice(0, KS);
-  const build = (list, up) => { let y = TOP + 70; return list.map(sec => { const sh = pickShares(sec, up), gh = Math.max(TH*2+TG, sh.length*TH + (sh.length-1)*TG);
+  const build = (list, up) => { let y = TOP + 78; return list.map(sec => { const sh = pickShares(sec, up), gh = Math.max(TH*2+TG, sh.length*TH + (sh.length-1)*TG);
     const grp = { sec, y, h: gh, sh: sh.map((s,j)=>({ s, y: y + j*(TH+TG) })), cur:0 }; y += gh + GG; return grp; }); };
   const L = build(out, false), R = build(inn, true);
   let bottom = Math.max(L.length ? L[L.length-1].y + L[L.length-1].h : TOP, R.length ? R[R.length-1].y + R[R.length-1].h : TOP);
@@ -549,41 +549,118 @@ function moneyFlow(v){
       if (left) draw(XS1, yc, XB1, yb, w, N, lit, 'out'); else draw(XB2R, yb, XS2, yc, w, P, lit, 'in'); }); });
   side(L, true); side(R, false);
   // split each sector's net flow: rotation (to/from other sectors) vs fresh money (entering / leaving the market)
+  const routes = [];
   const freshPart = (sec, up) => sec.st.reduce((a,x)=> a + ((up ? x.net>0 : x.net<0) ? Math.abs(x.net)*Math.min(1, Math.max(0, x.volX-1)) : 0), 0);
   R.forEach(rg => { const n = rg.sec.net; rg.newA = Math.min(n*0.85, freshPart(rg.sec, true)); rg.rotA = n - rg.newA; });
   L.forEach(lg => { const n = -lg.sec.net; lg.leaveA = Math.min(n*0.85, freshPart(lg.sec, false)); lg.rotA = n - lg.leaveA; });
   const sumRotO = L.reduce((a,b)=>a+b.rotA,0) || 1, sumRotI = R.reduce((a,b)=>a+b.rotA,0) || 1;
   const sumNew = R.reduce((a,b)=>a+b.newA,0), sumLeave = L.reduce((a,b)=>a+b.leaveA,0);
   // always-visible source (new money) and sink (leaving the market), pinned at the top of the flow
-  const NH = 52, newN = { y: TOP + 2, h: NH, cur: 0 }, leaveN = { y: TOP + 2, h: NH, cur: 0 };
+  const NH = 60, newN = { y: TOP + 2, h: NH, cur: 0 }, leaveN = { y: TOP + 2, h: NH, cur: 0 };
   // fresh streams first, so they enter at the top of each sector block
-  R.forEach(rg => { if (!(rg.newA > 0)) return; const wR = rg.h*(rg.newA/rg.sec.net), wN = NH*(rg.newA/(sumNew||1)), y1 = newN.y + newN.cur + wN/2, y2 = rg.y + rg.cur + wR/2; newN.cur += wN; rg.cur += wR;
+  R.forEach(rg => { if (!(rg.newA > 0)) return; const wR = rg.h*(rg.newA/rg.sec.net), wN = NH*(rg.newA/(sumNew||1)), y1 = newN.y + newN.cur + wN/2, y2 = rg.y + rg.cur + wR/2; newN.cur += wN; rg.cur += wR; routes.push({ from:'NEW MONEY', to:rg.sec.name, amt:rg.newA, kind:'new', ym:(y1+y2)/2 });
       draw(XB1R, y1, XB2, y2, (wN+wR)/2, GOLD, (anyS ? !!selS[rg.sec.name] : true) && (anyK ? grpHasSel(rg) : true), 'new'); });
-  L.forEach(lg => { if (!(lg.leaveA > 0)) return; const n = -lg.sec.net, wL = lg.h*(lg.leaveA/n), wN = NH*(lg.leaveA/(sumLeave||1)), y1 = lg.y + lg.cur + wL/2, y2 = leaveN.y + leaveN.cur + wN/2; lg.cur += wL; leaveN.cur += wN;
+  L.forEach(lg => { if (!(lg.leaveA > 0)) return; const n = -lg.sec.net, wL = lg.h*(lg.leaveA/n), wN = NH*(lg.leaveA/(sumLeave||1)), y1 = lg.y + lg.cur + wL/2, y2 = leaveN.y + leaveN.cur + wN/2; lg.cur += wL; leaveN.cur += wN; routes.push({ from:lg.sec.name, to:'LEAVING MARKET', amt:lg.leaveA, kind:'leave', ym:(y1+y2)/2 });
       draw(XB1R, y1, XB2, y2, (wL+wN)/2, '#C46A78', (anyS ? !!selS[lg.sec.name] : true) && (anyK ? grpHasSel(lg) : true), 'leave'); });
   // rotation streams (estimated)
   L.forEach(lg => { const n = -lg.sec.net; R.forEach(rg => {
       const wL = lg.h*(lg.rotA/n)*(rg.rotA/sumRotI), wR = rg.h*(rg.rotA/rg.sec.net)*(lg.rotA/sumRotO), y1 = lg.y + lg.cur + wL/2, y2 = rg.y + rg.cur + wR/2; lg.cur += wL; rg.cur += wR;
+      routes.push({ from:lg.sec.name, to:rg.sec.name, amt: lg.rotA*(rg.rotA/sumRotI), amtIn: rg.rotA*(lg.rotA/sumRotO), kind:'rot', ym:(y1+y2)/2 });
       const secLit = anyS ? (selS[lg.sec.name] || selS[rg.sec.name]) : true, stkLit = anyK ? (grpHasSel(lg) || grpHasSel(rg)) : true;
       draw(XB1R, y1, XB2, y2, (wL+wR)/2, 'url(#mfg)', secLit && stkLit, 'mid'); }); });
+  // money linked to what you tapped: contrib[block] = amount flowing between that block and the selection
+  const contrib = {}; let focusTot = 0; const focusSecs = new Set();
+  if (anyS || anyK) {
+    const groups = L.concat(R), add = (k,a) => contrib[k] = (contrib[k]||0) + a;
+    const rAmt = (r, name) => r.to===name && r.amtIn != null ? r.amtIn : r.amt;
+    const routeTot = name => routes.filter(r => r.from===name || r.to===name).reduce((a,r)=>a+rAmt(r,name),0) || 1;
+    Object.keys(selS).forEach(name => { const g = groups.find(x=>x.sec.name===name); if (!g) return; focusSecs.add(name); focusTot += Math.abs(g.sec.net);
+      routes.forEach(r => { if (r.from===name) add(r.to, r.amt); else if (r.to===name) add(r.from, r.amtIn != null ? r.amtIn : r.amt); }); });
+    Object.keys(selK).forEach(sym => { let g = null, st = null; groups.forEach(x => { const f = x.sh.find(z=>z.s.sym===sym); if (f) { g = x; st = f.s; } }); if (!g) return;
+      const name = g.sec.name, tot = routeTot(name), a = Math.abs(st.net); focusTot += a;
+      routes.forEach(r => { if (r.from===name) add(r.to, a*rAmt(r,name)/tot); else if (r.to===name) add(r.from, a*rAmt(r,name)/tot); }); });
+  }
+  const linkLine = (name, isFocus) => { if (!(anyS || anyK)) return null;
+    if (isFocus) { const g = L.concat(R).find(x=>x.sec.name===name); return selS[name] && g ? { txt: v.money(Math.abs(g.sec.net)).replace(' ','').replace('+',''), pc:'100%', col:'#7FC8FF', pcCol:'#7FC8FF' } : { txt:'SELECTED', col:'#7FC8FF' }; }
+    const c = contrib[name]; return c ? { txt: v.money(c).replace('+','').replace('−','').replace(' ',''), pc: (c/(focusTot||1)*100).toFixed(1) + '%', col:'#F2C46D' } : { txt:'—', col:MUTED }; };
+  const lnHtml = ln => `<span class="nw" style="font-size:7px;line-height:9px;color:${ln.col};max-width:100%">${esc(ln.txt)}</span>${ln.pc ? `<b style="font-size:8px;line-height:10px;color:${ln.pcCol||'#F2C46D'}">${ln.pc}</b>` : ''}`;
   const nodeBox = (n, x, label, amt, col, bgc, zero) => `<div class="ab" style="left:${x}px;top:${n.y}px;width:52px;height:${n.h}px;border-radius:5px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;padding:2px;opacity:${zero?0.55:1};border:1px solid ${col};background:linear-gradient(${bgc},${bgc}),#04080A">
-      <b style="font-size:8px;line-height:10px;color:#E8ECF2">${label}</b><span style="font-size:8px;color:${col}">${esc(v.money(amt))}</span></div>`;
+      <b style="font-size:8px;line-height:10px;color:#E8ECF2">${label}</b><span style="font-size:8px;color:${col}">${esc(v.money(amt))}</span>${(()=>{ const k = label.indexOf('NEW')===0 ? 'NEW MONEY' : 'LEAVING MARKET', ln = linkLine(k, false); return ln ? lnHtml(ln) : ''; })()}</div>`;
   let nmBlock = nodeBox(newN, XB1, 'NEW<br>MONEY', sumNew, GOLD, 'rgba(242,196,109,.22)', !(sumNew>0)) + nodeBox(leaveN, XB2, 'LEAVING<br>MARKET', -sumLeave, '#E07A88', 'rgba(196,106,120,.22)', !(sumLeave>0));
   h += `<div class="ab" style="left:4px;width:${XB1-10}px;top:${TOP+10}px;font-size:7px;line-height:10px;color:${GOLD};text-align:right">fresh buying<br>entering ▶</div><div class="ab" style="left:${XB2R+6}px;width:${390-XB2R-10}px;top:${TOP+10}px;font-size:7px;line-height:10px;color:#E07A88">◀ fresh selling<br>leaving</div>`;
   g += rib + dots;
+  // a share's part of its sector = its flow ÷ all same-direction flow in that sector
+  const sidePart = (st, sec) => { const tot = sec.st.filter(x => Math.sign(x.net)===Math.sign(st.net)).reduce((a,x)=>a+Math.abs(x.net),0) || 1; return Math.abs(st.net)/tot; };
   // sector blocks
-  const block = (grp, x, left) => { const c = left?N:P, on = !!selS[grp.sec.name], dim = (anyS && !on) || (anyK && !grpHasSel(grp));
+  const blkOut = L.reduce((a,b)=>a-b.sec.net,0) || 1, blkIn = R.reduce((a,b)=>a+b.sec.net,0) || 1;
+  const block = (grp, x, left) => { const c = left?N:P, on = !!selS[grp.sec.name], isF = on || grpHasSel(grp), ln = linkLine(grp.sec.name, isF), dim = ln && !isF && !contrib[grp.sec.name];
     return `<button class="btn" data-act="mfSec" data-v="${esc(grp.sec.name)}" aria-pressed="${on}" aria-label="${esc(grp.sec.name)}, net ${esc(v.money(grp.sec.net))}. ${on?'Unselect':'Select'}" style="position:absolute;left:${x}px;top:${grp.y}px;width:52px;height:${grp.h}px;border-radius:5px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:2px;text-align:center;opacity:${dim?0.35:1};border:1px solid ${on?'#7FC8FF':c};background:linear-gradient(${left?'rgba(255,92,108,.28)':'rgba(43,224,143,.28)'},${left?'rgba(255,92,108,.28)':'rgba(43,224,143,.28)'}),#04080A">
-      <b class="nw" style="font-size:8px;color:#E8ECF2;max-width:100%">${esc(grp.sec.name)}</b><span style="font-size:8px;color:${c}">${esc(v.money(grp.sec.net))}</span>${grp.h>=52?`<span style="font-size:7px;color:${MUTED}">${pt(grp.sec.pct)}</span>`:''}</button>`; };
+      <b class="nw" style="font-size:8px;color:#E8ECF2;max-width:100%">${esc(grp.sec.name)}</b><span style="font-size:8px;color:${c}">${esc(v.money(grp.sec.net))}</span>${ln ? lnHtml(ln) : `<span style="font-size:7px;color:#E8ECF2">${(Math.abs(grp.sec.net)/(left?blkOut:blkIn)*100).toFixed(0)}% of ${left?'out':'in'}</span>`}${grp.h>=64?`<span style="font-size:7px;color:${MUTED}">${pt(grp.sec.pct)}</span>`:''}</button>`; };
   // share tiles
-  const tile = (x, left, grp) => { const s = x.s, c = left?N:P, on = !!selK[s.sym], dim = (anyK && !on) || (anyS && !selS[grp.sec.name]);
+  const tile = (x, left, grp) => { const s = x.s, c = left?N:P, on = !!selK[s.sym], gF = !!selS[grp.sec.name] || grpHasSel(grp), active = anyS || anyK, gc = contrib[grp.sec.name] || 0;
+    const linkAmt = active && !gF ? gc * sidePart(s, grp.sec) : 0, dim = active && !on && !gF && !(linkAmt > 0) || (active && gF && anyK && !on && !selS[grp.sec.name]);
+    const line2 = active && !gF ? (linkAmt > 0 ? `<span class="nw" style="font-size:7px;line-height:9px;color:#F2C46D;max-width:100%">${esc(v.money(linkAmt).replace('+','').replace('−','').replace(' ',''))} ${(linkAmt/(focusTot||1)*100).toFixed(1)}%</span>` : `<span style="font-size:7px;line-height:9px;color:${MUTED}">—</span>`) : null;
     return `<button class="btn" data-act="mfStk" data-v="${esc(s.sym)}" aria-pressed="${on}" aria-label="${esc(s.sym)}, ${esc(grp.sec.name)}, net ${esc(v.money(s.net))}. ${on?'Unselect':'Select'}" style="position:absolute;left:${left?4:XS2}px;top:${x.y}px;width:68px;height:${TH}px;border-radius:4px;flex-direction:column;justify-content:center;align-items:${left?'flex-start':'flex-end'};gap:0;padding:0 4px;opacity:${dim?0.35:1};border:1px solid ${on?'#7FC8FF':(left?'#5A1D27':'#1D5A41')};background:linear-gradient(${tint(s.pct,4.5,0.08)},${tint(s.pct,4.5,0.08)}),#04080A">
-      <b class="nw" style="font-size:8px;color:#E8ECF2;max-width:100%;line-height:10px">${on?'◆ ':''}${esc(s.sym)}</b><span style="font-size:7px;line-height:9px;color:${c}">${esc(v.money(s.net))}</span></button>`; };
+      <b class="nw" style="font-size:8px;color:#E8ECF2;max-width:100%;line-height:10px">${on?'◆ ':''}${esc(s.sym)}</b>${line2 || `<span class="nw" style="font-size:7px;line-height:9px;color:${c};max-width:100%">${esc(v.money(s.net).replace(' ',''))} ${(sidePart(s, grp.sec)*100).toFixed(0)}%</span>`}</button>`; };
+  let flowLabels = '';
+  if (anyS || anyK) {
+    const keySecs = new Set(Object.keys(selS)); if (anyK) L.concat(R).forEach(g => { if (grpHasSel(g)) keySecs.add(g.sec.name); });
+    const secTot = name => { const g = L.concat(R).find(x=>x.sec.name===name); return g ? Math.abs(g.sec.net) : 1; };
+    const labs = routes.filter(r => keySecs.has(r.from) || keySecs.has(r.to)).map(r => { const base = keySecs.has(r.from) && r.from!=='NEW MONEY' ? r.from : r.to;
+        return { r, pc: r.amt/secTot(base)*100, y: r.ym }; }).filter(x => x.pc >= 2).sort((a,b)=>a.y-b.y);
+    for (let i = 1; i < labs.length; i++) if (labs[i].y < labs[i-1].y + 15) labs[i].y = labs[i-1].y + 15;
+    flowLabels = labs.map(x => { const col = x.r.kind==='new' ? GOLD : x.r.kind==='leave' ? '#E07A88' : '#E8C27A';
+      return `<div class="ab" style="left:${(XB1R+XB2)/2-44}px;top:${(x.y-7).toFixed(1)}px;width:88px;height:14px;border-radius:7px;background:rgba(4,8,10,.88);border:1px solid ${col};display:flex;align-items:center;justify-content:center;gap:4px;font-size:7px;line-height:12px;color:#E8ECF2;pointer-events:none"><b>${x.pc.toFixed(0)}%</b><span style="color:${col}">${esc(v.money(x.r.amt).replace('+','').replace(' ',''))}</span></div>`; }).join('');
+  }
+  {
+    let sum = '';
+    if (anyS || anyK) {
+      const names = Object.keys(contrib).filter(k => !focusSecs.has(k)), tot = names.reduce((a,k)=>a+contrib[k],0);
+      const what = [...focusSecs].concat(Object.keys(selK)).join(' + ');
+      const internal = routes.filter(r => focusSecs.has(r.from) && focusSecs.has(r.to)).reduce((a,r)=>a + r.amt + (r.amtIn != null ? r.amtIn : r.amt), 0);
+      const all = tot + internal;
+      sum = `<b style="color:#E8ECF2">${esc(what)}</b> <span style="color:#7FC8FF">${esc(v.money(focusTot).replace('+',''))}</span> → ${names.length} place${names.length===1?'':'s'} = <b style="color:#F2C46D">${esc(v.money(tot).replace('+',''))} · ${(tot/(focusTot||1)*100).toFixed(0)}%</b>${internal>0 ? ` + <span style="color:#7FC8FF">${esc(v.money(internal).replace('+',''))} between them</span>` : ''}${Math.abs(all-focusTot)/(focusTot||1) < 0.02 ? ' <span style="color:#2BE08F">✓</span>' : ''}`;
+    } else sum = 'Tap sectors and shares to follow them · select as many as you like';
+    h = h.replace('%%MFSUM%%', sum);
+  }
   let blocks = L.map(gp => block(gp, XB1, true)).join('') + R.map(gp => block(gp, XB2, false)).join('');
   let tiles = L.map(gp => gp.sh.map(x => tile(x, true, gp)).join('')).join('') + R.map(gp => gp.sh.map(x => tile(x, false, gp)).join('')).join('');
   h += `<svg class="ab" style="left:0;top:0;clip-path:inset(${TOP-6}px 0 0 0)" width="390" height="${bottom+10}" aria-hidden="true">${g}</svg><div aria-hidden="true" class="ab" style="left:0;top:0;width:390px;height:${bottom+10}px;clip-path:inset(${TOP-6}px 0 0 0);pointer-events:none">${bub}</div>` + blocks + tiles + nmBlock;
   if (!L.length || !R.length) h += `<div class="ab" style="left:12px;right:12px;top:${TOP+40}px;text-align:center;font-size:11px;color:${MUTED}">Money is moving one way only right now: no rotation to show.</div>`;
   let y = Math.max(bottom, TOP+60) + 22;
+  // ---- where the money goes: amount and % per route ----
+  {
+    const totFlow = routes.reduce((a,r)=>a+r.amt,0) || 1;
+    const colOf = r => r.kind==='new' ? GOLD : r.kind==='leave' ? '#E07A88' : '#C9A86A';
+    const row = (label, amt, pc, col, lit) => { const o = `<div class="ab" style="left:8px;top:${y}px;width:374px;height:24px;display:flex;align-items:center;gap:8px;padding:0 6px;box-sizing:border-box;font-size:9px;border-radius:4px;background:${lit?'#060D0C':'transparent'}">
+        <span class="nw" style="width:150px;color:#E8ECF2">${label}</span>
+        <span style="flex:1;height:6px;background:#13241E;border-radius:3px;display:flex"><span style="width:${Math.max(2,pc).toFixed(0)}%;background:${col};border-radius:3px"></span></span>
+        <b style="width:44px;text-align:right;color:#E8ECF2">${pc.toFixed(1)}%</b><span style="width:66px;text-align:right;color:${col}">${esc(v.money(amt).replace('+','').replace('−',''))}</span></div>`; y += 25; return o; };
+    const picked = Object.keys(selS).filter(n => L.some(g=>g.sec.name===n) || R.some(g=>g.sec.name===n));
+    if (false && picked.length) {
+      h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>WHERE THE MONEY GOES</b><span style="color:${MUTED}">amount · % of the sector's flow</span></div>`; y += 20;
+      picked.forEach(name => {
+        const isOut = L.some(g=>g.sec.name===name), sec = (isOut ? L : R).find(g=>g.sec.name===name).sec, tot = Math.abs(sec.net) || 1;
+        const rs = routes.filter(r => isOut ? r.from===name : r.to===name).sort((a,b)=>b.amt-a.amt);
+        h += `<div class="ab" style="left:8px;top:${y}px;width:374px;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;border-left:3px solid ${isOut?N:P};font-size:10px"><b>${esc(name)} <span style="font-weight:400;color:${MUTED}">${isOut?'money out goes to':'money in comes from'}</span></b><b style="color:${isOut?N:P}">${esc(v.money(sec.net))}</b></div>`; y += 28;
+        rs.forEach((r,i) => { h += row((isOut?'→ ':'← ') + esc(isOut ? r.to : r.from), r.amt, r.amt/tot*100, colOf(r), i%2===0); });
+        y += 8; });
+    }
+    const pickedK = Object.keys(selK).map(sym => { for (const g of L) { const x = g.sh.find(z=>z.s.sym===sym); if (x) return { s:x.s, g, out:true }; } for (const g of R) { const x = g.sh.find(z=>z.s.sym===sym); if (x) return { s:x.s, g, out:false }; } return null; }).filter(Boolean);
+    if (false && pickedK.length) {
+      if (!picked.length) { h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>WHERE THE MONEY GOES</b><span style="color:${MUTED}">amount · % of the share's flow</span></div>`; y += 20; }
+      pickedK.forEach(({ s:st, g, out }) => { const name = g.sec.name, share = sidePart(st, g.sec);
+        const rs = routes.filter(r => out ? r.from===name : r.to===name).sort((a,b)=>b.amt-a.amt), tot = rs.reduce((a,r)=>a+r.amt,0) || 1;
+        h += `<div class="ab" style="left:8px;top:${y}px;width:374px;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;border-left:3px solid #7FC8FF;font-size:10px"><b>◆ ${esc(st.sym)} <span style="font-weight:400;color:${MUTED}">${(share*100).toFixed(0)}% of ${esc(name)} ${out?'selling':'buying'} · ${out?'goes to':'comes from'}</span></b><b style="color:${out?N:P}">${esc(v.money(st.net))}</b></div>`; y += 28;
+        rs.forEach((r,i) => { const amt = Math.abs(st.net) * r.amt/tot; h += row((out?'→ ':'← ') + esc(out ? r.to : r.from), amt, r.amt/tot*100, colOf(r), i%2===0); });
+        y += 8; });
+    }
+    if (!picked.length && !pickedK.length) {
+      h += `<div class="ab" style="left:12px;right:12px;top:${y}px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;line-height:12px"><b>TOP MONEY ROUTES</b><span style="color:${MUTED}">amount · % of all flow shown · tap a sector for its detail</span></div>`; y += 20;
+      routes.slice().sort((a,b)=>b.amt-a.amt).slice(0,10).forEach((r,i) => { h += row(esc(r.from)+' → '+esc(r.to), r.amt, r.amt/totFlow*100, colOf(r), i%2===0); });
+    }
+    y += 12;
+  }
   // ---- new money entering / money leaving: two separate sections ----
   const section = (up) => {
     const col = up ? GOLD : '#E07A88', title = up ? '★ NEW MONEY ENTERING' : '▼ MONEY LEAVING THE MARKET';
@@ -906,7 +983,7 @@ function pfDemo(){ const mk = comp.state.pfMkt, all = PF.load(), id = () => Math
   add('animate', { attributeName:'opacity', values:'0.6;0;0.6', dur:'2.4s', repeatCount:'indefinite' }, halo);
 })();
 // ---- settings, alerts and data ----
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.4';
 const SESSIONS = { INDIA:{ name:'NSE / BSE · India', short:'India', tz:'Asia/Kolkata', open:[9,15], close:[15,30], zone:'IST' },
                    UAE:{ name:'DFM / ADX · UAE', short:'UAE', tz:'Asia/Dubai', open:[10,0], close:[15,0], zone:'GST' },
                    US:{ name:'NYSE / Nasdaq · US', short:'US', tz:'America/New_York', open:[9,30], close:[16,0], zone:'ET' } };
